@@ -34,9 +34,12 @@ function projects(){
 
 // as the page refreshed the states were being refreshed so i found a fix:
 
-const page = window.location.pathname.split("/").pop();
+const page = window.location.pathname.split("/").filter(Boolean).pop();
 
-if (page === "index.html") home();
+if (!page || page === "index.html") home();
 else if (page === "contact.html") contact();
 else if (page === "skills.html") skills();
 else if (page === "projects.html") projects();
+else if (page === "contact") contact();
+else if (page === "skills") skills();
+else if (page === "projects") projects();
