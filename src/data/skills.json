@@ -4,5 +4,101 @@
     "cassette": "assets/cassetts/cassette1.svg",
     "art": "assets/art/html.html",
     "blurb": "Semantic markup, accessibility, forms."
+  },
+  {
+    "name": "C",
+    "cassette": "assets/cassetts/cassette2.svg",
+    "art": "assets/art/c.html",
+    "blurb": "Low-level programming, memory, pointers."
+  },
+  {
+    "name": "C++",
+    "cassette": "assets/cassetts/cassette3.svg",
+    "art": "assets/art/cpp.html",
+    "blurb": "Systems, OOP, templates, performance."
+  },
+  {
+    "name": "JS",
+    "cassette": "assets/cassetts/cassette4.svg",
+    "art": "assets/art/js.html",
+    "blurb": "ES6+, DOM, async, browser APIs."
+  },
+  {
+    "name": "React",
+    "cassette": "assets/cassetts/cassette5.svg",
+    "art": "assets/art/react.html",
+    "blurb": "Components, hooks, state, routing."
+  },
+  {
+    "name": "CSS3",
+    "cassette": "assets/cassetts/cassette6.svg",
+    "art": "assets/art/css3.html",
+    "blurb": "Flexbox, grid, animation, responsive UI."
+  },
+  {
+    "name": "NGINX",
+    "cassette": "assets/cassetts/cassette7.svg",
+    "art": "assets/art/nginx.html",
+    "blurb": "Reverse proxy, static hosting, load balancing."
+  },
+  {
+    "name": "Postgres",
+    "cassette": "assets/cassetts/cassette8.svg",
+    "art": "assets/art/postgresql.html",
+    "blurb": "SQL, relational schema, queries, indexing."
+  },
+  {
+    "name": "Redis",
+    "cassette": "assets/cassetts/cassette9.svg",
+    "art": "assets/art/redis.html",
+    "blurb": "Caching, key-value storage, pub/sub."
+  },
+  {
+    "name": "AWS",
+    "cassette": "assets/cassetts/cassette10.svg",
+    "art": "assets/art/aws.html",
+    "blurb": "EC2, S3, Lambda, cloud deployments."
+  },
+  {
+    "name": "Azure",
+    "cassette": "assets/cassetts/cassette11.svg",
+    "art": "assets/art/azure.html",
+    "blurb": "Cloud services, VMs, app hosting."
+  },
+  {
+    "name": "Docker",
+    "cassette": "assets/cassetts/cassette12.svg",
+    "art": "assets/art/docker.html",
+    "blurb": "Containers, images, compose, deployments."
+  },
+  {
+    "name": "Django",
+    "cassette": "assets/cassetts/cassette1.svg",
+    "art": "assets/art/django.html",
+    "blurb": "Python web framework, ORM, auth, APIs."
+  },
+  {
+    "name": "Flask",
+    "cassette": "assets/cassetts/cassette2.svg",
+    "art": "assets/art/flask.html",
+    "blurb": "Lightweight Python web APIs and services."
+  },
+  {
+    "name": "Arduino",
+    "cassette": "assets/cassetts/cassette3.svg",
+    "art": "assets/art/arduino.html",
+    "blurb": "Embedded C++, sensors, microcontrollers."
+  },
+  {
+    "name": "Git",
+    "cassette": "assets/cassetts/cassette4.svg",
+    "art": "assets/art/git.html",
+    "blurb": "Version control, branching, collaboration."
+  },
+  {
+    "name": "Linux",
+    "cassette": "assets/cassetts/cassette5.svg",
+    "art": "assets/art/linux.html",
+    "blurb": "Shell, processes, servers, permissions."
   }
 ]
