@@ -7,15 +7,18 @@
   .badge {
     width: 100%; height: 100%;
     display: grid; place-items: center;
-    background: linear-gradient(135deg, #f16529 50%, #e44d26 50%);
-    color: #fff;
-    font: 700 34vw/1 'Courier New', monospace;
-    letter-spacing: -.08em;
+    padding: 11%;
+    box-sizing: border-box;
+    background: #fff5f0;
   }
-  .badge::after { content: '</>'; }
+  .badge img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+  }
 </style>
 </head>
 <body>
-  <div class="badge"></div>
+  <div class="badge"><img src="logos/html5.svg" alt=""></div>
 </body>
 </html>

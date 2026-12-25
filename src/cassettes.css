@@ -5,6 +5,7 @@
   justify-content: center;
   gap: 20px;
   margin-top: 50px;
+  padding-bottom: 50px;
 }
 
 .cassette-box{
@@ -53,11 +54,27 @@
 }
 
 .cassette-name{
-top: 15.4%;
-font-size: 4.3cqw;
-font-weight: 700;
-text-transform: uppercase;
+  top: var(--name-top, 15.4%);
+  left: var(--name-left, 20.7%);
+  right: 25%;
+  font-size: var(--name-size, 4.3cqw);
+  font-weight: 700;
+  text-transform: uppercase;
 }
+
+/* each cassette has its label lines in a slightly different place */
+.cassette-1{ --name-top: 15.6%; --name-left: 21.8%; }
+.cassette-2{ --name-top: 20.1%; --name-left: 21.8%; --name-size: 3.7cqw; }
+.cassette-3{ --name-top: 15.1%; --name-left: 21.8%; }
+.cassette-4{ --name-top: 24.8%; --name-left: 20.7%; }
+.cassette-5{ --name-top: 24.8%; --name-left: 21.8%; }
+.cassette-6{ --name-top: 19.7%; --name-left: 21.8%; --name-size: 3.7cqw; }
+.cassette-7{ --name-top: 24.8%; --name-left: 20.7%; }
+.cassette-8{ --name-top: 20.85%; --name-left: 21.1%; --name-size: 3.5cqw; }
+.cassette-9{ --name-top: 22.4%; --name-left: 20.7%; --name-size: 4.0cqw; }
+.cassette-10{ --name-top: 22.1%; --name-left: 21.8%; --name-size: 3.6cqw; }
+.cassette-11{ --name-top: 17.3%; --name-left: 21.8%; }
+.cassette-12{ --name-top: 21.4%; --name-left: 20.7%; }
 
 .cassette-tagline{
     top: 23.6%;

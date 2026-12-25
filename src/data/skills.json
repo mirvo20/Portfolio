@@ -42,7 +42,7 @@
     "blurb": "Reverse proxy, static hosting, load balancing."
   },
   {
-    "name": "Postgres",
+    "name": "PostgreSQL",
     "cassette": "assets/cassetts/cassette8.svg",
     "art": "assets/art/postgresql.html",
     "blurb": "SQL, relational schema, queries, indexing."

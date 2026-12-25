@@ -2,11 +2,13 @@
 
 html{
   min-height: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body{
-  height: calc(100vh - 8em);
+  min-height: calc(100vh - 8em);
+  height: auto;
   padding: 0em;
   color: rgba(255,255,255,.75);
   font-family: 'Anonymous Pro', monospace;  
