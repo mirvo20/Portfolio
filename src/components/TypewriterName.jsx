@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../lib/assets.js';
+import { runGramophoneMorph } from '../lib/morph.js';
+import VinylPlayer from './VinylPlayer.jsx';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const NAME = 'I am Samir Ghimire';
@@ -11,8 +13,8 @@ const MAX_STROKE_DURATION = 400;
 const TYPE_DELAY = 200;
 const CHAR_INTERVAL = 80;
 const PRESS_DURATION = 80;
-const MORPH_DELAY = 500;
-const MORPH_DURATION = 1200;
+const MORPH_DELAY = 550;
+const REDUCED_MOTION_HOLD = 350;
 
 const DRAW_GROUP_ORDER = [
   'body-shell',
@@ -286,57 +288,127 @@ function setupTypewriter(box) {
   };
 }
 
-export default function TypewriterName({ active = false, onMorphComplete }) {
-  const boxRef = useRef(null);
-  const [svg, setSvg] = useState('');
+export default function TypewriterName({ active = false }) {
+  const stageRef = useRef(null);
+  const playerRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [typewriterSvg, setTypewriterSvg] = useState('');
+  const [playerSvg, setPlayerSvg] = useState('');
   const [typed, setTyped] = useState('');
   const [stageVisible, setStageVisible] = useState(false);
-  const [morphing, setMorphing] = useState(false);
-  const [morphed, setMorphed] = useState(false);
+  const [typewriterGone, setTypewriterGone] = useState(false);
+  const [playerVisible, setPlayerVisible] = useState(false);
+  const [playerPlaying, setPlayerPlaying] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(assetUrl('assets/typewriter/typewriter.svg'), { signal: controller.signal })
-      .then((response) => response.text())
-      .then((text) => setSvg(text))
-      .catch((error) => {
-        if (error.name !== 'AbortError') console.error(error);
-      });
+    const loadSvg = (path) =>
+      fetch(assetUrl(path), { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(`Could not load ${path}`);
+          return response.text();
+        })
+        .catch((error) => {
+          if (error.name !== 'AbortError') console.error(error);
+          return '';
+        });
+
+    loadSvg('assets/typewriter/typewriter.svg').then(setTypewriterSvg);
+    loadSvg('assets/vynl/player-grouped.svg').then(setPlayerSvg);
 
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    if (!svg || !active || !boxRef.current) return undefined;
+    if (!active || !typewriterSvg || !playerSvg) return undefined;
+
+    const stage = stageRef.current;
+    const player = playerRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !player || !canvas) return undefined;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
       setStageVisible(true);
       setTyped(NAME);
-      return undefined;
+      const timer = window.setTimeout(() => {
+        setTypewriterGone(true);
+        setPlayerVisible(true);
+        setPlayerPlaying(true);
+      }, REDUCED_MOTION_HOLD);
+      return () => clearTimeout(timer);
     }
 
-    const typewriter = setupTypewriter(boxRef.current);
+    const typewriter = setupTypewriter(stage);
     if (!typewriter) return undefined;
 
-    const svgElement = boxRef.current.querySelector('svg');
+    const svgElement = stage.querySelector('svg');
     const draw = svgElement ? prepareLineDraw(svgElement) : null;
     setStageVisible(true);
 
     let charIndex = 0;
-    let revealTimer = 0;
-    let typingTimer = 0;
-    let stepTimer = 0;
-    let morphTimer = 0;
-    let completeTimer = 0;
+    let morphRun = null;
+    const timers = new Set();
+
+    const later = (callback, delay) => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        callback();
+      }, delay);
+      timers.add(timer);
+      return timer;
+    };
+
+    const revealPlayerDirectly = () => {
+      setTypewriterGone(true);
+      setPlayerVisible(true);
+      setPlayerPlaying(true);
+    };
 
     const startMorph = () => {
-      setMorphing(true);
-      morphTimer = window.setTimeout(() => {
-        setMorphed(true);
-        if (onMorphComplete) onMorphComplete();
-      }, MORPH_DURATION);
+      const typewriterElement = stage.querySelector('svg');
+      const playerElement = playerRef.current;
+
+      if (!typewriterElement || !playerElement) {
+        revealPlayerDirectly();
+        return;
+      }
+
+      const typewriterRect = typewriterElement.getBoundingClientRect();
+      const playerRect = playerElement.getBoundingClientRect();
+      if (!typewriterRect.width || !typewriterRect.height || !playerRect.width) {
+        revealPlayerDirectly();
+        return;
+      }
+
+      const run = { aborted: false };
+      morphRun = run;
+
+      runGramophoneMorph({
+        typewriterSvg,
+        typewriterRect,
+        playerSvg,
+        playerRect,
+        canvas,
+        run,
+        onTypewriterHidden: () => setTypewriterGone(true),
+        onRevealPlayer: () => {
+          setPlayerVisible(true);
+          setPlayerPlaying(true);
+        },
+      })
+        .then((completed) => {
+          if (morphRun !== run) return;
+          morphRun = null;
+          if (!completed && !run.aborted) revealPlayerDirectly();
+        })
+        .catch((error) => {
+          console.error(error);
+          if (morphRun !== run) return;
+          morphRun = null;
+          if (!run.aborted) revealPlayerDirectly();
+        });
     };
 
     const typeNext = () => {
@@ -348,9 +420,9 @@ export default function TypewriterName({ active = false, onMorphComplete }) {
       charIndex += 1;
 
       if (charIndex < NAME.length) {
-        stepTimer = window.setTimeout(typeNext, CHAR_INTERVAL);
+        later(typeNext, CHAR_INTERVAL);
       } else {
-        completeTimer = window.setTimeout(startMorph, MORPH_DELAY);
+        later(startMorph, MORPH_DELAY);
       }
     };
 
@@ -358,46 +430,56 @@ export default function TypewriterName({ active = false, onMorphComplete }) {
       typeNext();
     };
 
-    revealTimer = window.setTimeout(() => {
+    later(() => {
       if (draw) {
         draw.start();
-        typingTimer = window.setTimeout(beginTyping, draw.totalDuration + TYPE_DELAY);
+        later(beginTyping, draw.totalDuration + TYPE_DELAY);
       } else {
         beginTyping();
       }
     }, REVEAL_DELAY);
 
     return () => {
-      clearTimeout(revealTimer);
-      clearTimeout(typingTimer);
-      clearTimeout(stepTimer);
-      clearTimeout(morphTimer);
-      clearTimeout(completeTimer);
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      if (morphRun) {
+        morphRun.aborted = true;
+        morphRun = null;
+      }
       typewriter.cleanup();
       draw?.cleanup();
     };
-  }, [svg, active]);
+  }, [active, typewriterSvg, playerSvg]);
 
   if (!active) return null;
 
   return (
-    <>
+    <div className="hero">
       <p className={`line-1${typed ? ' is-visible' : ''}`} aria-label={NAME}>
         <span className="typewriter-txt" aria-hidden="true">
           {typed}
-          <span className="dot-cursor">
+          <span className="dot-cursor" aria-hidden="true">
             <span className="dot">.</span>
             <span className="dot">.</span>
             <span className="dot">.</span>
           </span>
         </span>
       </p>
-      <div
-        className={`typewriter-stage${stageVisible ? ' is-visible' : ''}${morphing ? ' is-morphing' : ''}${morphed ? ' is-morphed' : ''}`}
-        ref={boxRef}
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
-    </>
+      <div className="hero-scene">
+        <div
+          className={`typewriter-stage${stageVisible ? ' is-visible' : ''}${typewriterGone ? ' is-gone' : ''}`}
+          ref={stageRef}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: typewriterSvg }}
+        />
+        <VinylPlayer
+          ref={playerRef}
+          svg={playerSvg}
+          visible={playerVisible}
+          playing={playerPlaying}
+        />
+      </div>
+      <canvas ref={canvasRef} className="morph-canvas" aria-hidden="true" />
+    </div>
   );
 }

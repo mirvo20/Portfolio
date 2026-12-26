@@ -7,17 +7,25 @@ html{
 }
 
 body{
-  min-height: calc(100vh - 8em);
+  margin: 0;
+  min-height: 100vh;
   height: auto;
   padding: 0em;
   color: rgba(255,255,255,.75);
   font-family: 'Anonymous Pro', monospace;  
   background-color: rgb(61, 61, 67); }
 
+/* pages other than the home hero */
+.hero-text {
+  padding: clamp(94px, 11vh, 124px) clamp(16px, 4vw, 40px) 32px;
+}
+
 /* cassette-deck transport keys */
 .header-btn {
-  position: relative;
-  z-index: 5;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 20;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
@@ -200,11 +208,13 @@ body{
 
 /* dust portrait */
 .dust-portrait {
-  position: relative;
-  width: clamp(230px, 24vw, 360px);
-  margin-bottom: 30px;
+  position: absolute;
+  left: clamp(20px, 3.6vw, 72px);
+  top: 50%;
+  width: clamp(170px, 20vw, 300px);
   aspect-ratio: 2 / 3;
-  z-index: 0;
+  transform: translateY(-50%);
+  z-index: 1;
   pointer-events: none;
   border-radius: 16px;
   background: radial-gradient(circle at 50% 45%, rgba(244, 234, 187, .07), transparent 62%);
@@ -235,26 +245,50 @@ body{
   pointer-events: none;
 }
 
-.home-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(20px, 4vh, 40px) clamp(16px, 4vw, 40px);
-  min-height: 100vh;
-}
-
 .dust-canvas.is-faded {
   opacity: 0;
   visibility: hidden;
 }
 
-.typewriter-stage {
+/* first viewport hero */
+.home-container {
   position: relative;
-  width: clamp(160px, 18vw, 240px);
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 28px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 92px clamp(16px, 4vw, 40px) 40px;
+  box-sizing: border-box;
+}
+
+.hero {
+  --hero-gap: clamp(14px, 2.2vh, 26px);
+  --player-size: clamp(230px, 27vw, 370px);
+  --player-visual-gap: 28px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hero-gap);
+  width: 100%;
+}
+
+.hero-scene {
+  position: relative;
   z-index: 1;
+  width: clamp(160px, 18vw, 240px);
+  aspect-ratio: 368 / 278;
   pointer-events: none;
+}
+
+.typewriter-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   opacity: 0;
   visibility: hidden;
 }
@@ -262,6 +296,11 @@ body{
 .typewriter-stage.is-visible {
   opacity: 1;
   visibility: visible;
+}
+
+.typewriter-stage.is-gone {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .typewriter-stage svg {
@@ -276,34 +315,6 @@ body{
   stroke-width: 9;
 }
 
-.typewriter-stage.is-morphing svg {
-  animation: typewriterMorph 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.typewriter-stage.is-morphed svg {
-  opacity: 0;
-  transform: scale(0.8) translateY(-20px);
-  filter: blur(8px);
-}
-
-@keyframes typewriterMorph {
-  0% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .22)) blur(0);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05) translateY(-10px);
-    filter: drop-shadow(0 22px 36px rgba(0, 0, 0, .28)) blur(2px);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.8) translateY(-20px);
-    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .15)) blur(8px);
-  }
-}
-
 .tw-key-cover {
   fill: rgb(61, 61, 67);
 }
@@ -314,38 +325,50 @@ body{
   filter: drop-shadow(0 0 2px rgba(244, 234, 187, .5));
 }
 
+/* gramophone: hidden until the typewriter morphs into it */
 #player {
-  position: relative;
-  margin: 40px auto 0;
-  z-index: 1;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--player-visual-gap) - var(--hero-gap) - var(--player-size) * 0.125);
+  z-index: 2;
+  width: var(--player-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
   pointer-events: none;
-  animation: vinylFadeIn 0.8s ease-out forwards;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 420ms ease,
+    visibility 0s linear 420ms;
 }
 
-@keyframes vinylFadeIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+#player.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 420ms ease,
+    visibility 0s linear 0s;
 }
 
 /* size of the svg */
-#player svg{
+#player svg {
   display: block;
-  width: clamp(200px, 25vw, 360px);
+  width: 100%;
+  height: auto;
   margin: 0;
-  rotate: -6deg;
   filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .25));
 }
 
-@media (max-width: 760px) {
-  .dust-portrait {
-    width: min(64vw, 270px);
-  }
+/* full-viewport canvas that carries the dust during the typewriter -> gramophone morph */
+.morph-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: 0;
 }
 
 #record .spin{
@@ -385,17 +408,15 @@ body{
 .line-1{
     position: relative;
     z-index: 3;
-    width: clamp(320px, 40vw, 520px);
-    margin: 0 auto 30px auto;
-    padding: clamp(12px, 1.5vw, 20px);
-    font-size: clamp(24px, 3vw, 42px);
-    line-height: 1.3;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(26px, 3.3vw, 46px);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
     text-align: center;
     white-space: pre;
     opacity: 0;
     visibility: hidden;
-    background: linear-gradient(180deg, rgba(61, 61, 67, 0.92) 0%, rgba(61, 61, 67, 0.75) 100%);
-    border-radius: 10px;
 }
 
 .line-1.is-visible {
@@ -421,7 +442,11 @@ body{
 
 .dot-cursor {
   display: inline-block;
-  margin-left: 6px;
+  width: 0;
+  margin-left: 0.24em;
+  overflow: visible;
+  white-space: nowrap;
+  vertical-align: baseline;
   color: #F4EABB;
   text-shadow: 0 0 8px rgba(244, 234, 187, .55);
 }
@@ -458,34 +483,45 @@ body{
 
 
 @media (max-width: 760px) {
+  .hero-text {
+    padding: 78px 16px 24px;
+  }
+
   .home-container {
-    align-items: center;
-    justify-content: center;
-    padding: 40px 16px;
+    gap: 16px;
+    padding: 76px 16px 28px;
   }
 
   .dust-portrait {
-    margin-left: 0;
-    width: min(64vw, 270px);
+    position: relative;
+    left: auto;
+    top: auto;
+    width: clamp(120px, 32vw, 150px);
+    transform: none;
+  }
+
+  .hero {
+    --hero-gap: 12px;
+    --player-size: clamp(210px, 58vw, 280px);
+    --player-visual-gap: 24px;
+  }
+
+  .hero-scene {
+    width: min(46vw, 180px);
   }
 
   .line-1 {
-    width: min(90vw, 320px);
-    font-size: clamp(18px, 5vw, 26px);
-    padding: 10px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+    font-size: clamp(20px, 6.6vw, 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #player,
+  #player.is-visible {
+    transition: none;
   }
 
-  .typewriter-stage {
-    width: min(50vw, 180px);
-  }
-
-  #player {
-    margin-top: 30px;
-  }
-
-  #player svg {
-    width: min(45vw, 200px);
+  .line-1.is-visible {
+    animation: none;
   }
 }

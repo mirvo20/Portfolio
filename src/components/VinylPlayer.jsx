@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { assetUrl } from '../lib/assets.js';
+import { useEffect, useRef } from 'react';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -31,34 +30,27 @@ function setupPlayer(box) {
   rotatePart(box.querySelector('#tonearm'), 347, 296, 0.8, 'swing');
 }
 
-export default function VinylPlayer() {
+export default function VinylPlayer({ ref, svg = '', visible = false, playing = false }) {
   const boxRef = useRef(null);
-  const [svg, setSvg] = useState('');
+
+  const setBoxRef = (node) => {
+    boxRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  };
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    fetch(assetUrl('assets/vynl/player-grouped.svg'), { signal: controller.signal })
-      .then((response) => response.text())
-      .then((text) => setSvg(text))
-      .catch((error) => {
-        if (error.name !== 'AbortError') console.error(error);
-      });
-
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!svg || !boxRef.current) return undefined;
-
+    if (!svg || !boxRef.current) return;
     setupPlayer(boxRef.current);
-
-    const timer = setTimeout(() => {
-      boxRef.current?.classList.add('playing');
-    }, 200);
-
-    return () => clearTimeout(timer);
   }, [svg]);
 
-  return <div id="player" ref={boxRef} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <div
+      id="player"
+      ref={setBoxRef}
+      className={`${visible ? 'is-visible' : ''}${playing ? ' playing' : ''}`.trim()}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }
