@@ -384,6 +384,11 @@ export default function TypewriterName({ active = false }) {
       <p className={`line-1${typed ? ' is-visible' : ''}`} aria-label={NAME}>
         <span className="typewriter-txt" aria-hidden="true">
           {typed}
+          <span className="dot-cursor">
+            <span className="dot">.</span>
+            <span className="dot">.</span>
+            <span className="dot">.</span>
+          </span>
         </span>
       </p>
       <div
