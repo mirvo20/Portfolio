@@ -200,7 +200,7 @@ body{
 
 /* dust portrait */
 .dust-portrait {
-  position: fixed;
+  position: relative;
   left: clamp(24px, 8vw, 150px);
   top: clamp(120px, 20vh, 230px);
   width: clamp(230px, 24vw, 360px);
@@ -209,6 +209,7 @@ body{
   pointer-events: none;
   border-radius: 16px;
   background: radial-gradient(circle at 50% 45%, rgba(244, 234, 187, .07), transparent 62%);
+  margin-bottom: 40px;
 }
 
 .dust-photo {
@@ -236,16 +237,26 @@ body{
   pointer-events: none;
 }
 
+.home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(80px, 10vh, 120px) clamp(16px, 4vw, 40px) clamp(40px, 8vh, 80px);
+  min-height: 100vh;
+}
+
 .dust-canvas.is-faded {
   opacity: 0;
   visibility: hidden;
 }
 
 .typewriter-stage {
-  position: fixed;
+  position: absolute;
   left: clamp(24px, 8vw, 150px);
-  top: calc(clamp(120px, 20vh, 230px) + clamp(230px, 24vw, 360px) + 60px);
-  width: clamp(140px, 15vw, 220px);
+  top: auto;
+  bottom: auto;
+  margin-top: 30px;
+  width: clamp(160px, 18vw, 240px);
   z-index: 1;
   pointer-events: none;
   transform: none;
@@ -383,10 +394,10 @@ body{
 }
 
 .line-1{
-    position: fixed;
+    position: absolute;
     z-index: 3;
     left: clamp(24px, 8vw, 150px);
-    top: calc(clamp(120px, 20vh, 230px) - clamp(50px, 5vw, 70px));
+    top: clamp(100px, 18vh, 200px);
     width: clamp(230px, 24vw, 360px);
     margin: 0;
     padding: clamp(8px, 1vw, 14px);
@@ -439,27 +450,37 @@ body{
 }
 
 @media (max-width: 760px) {
+  .home-container {
+    align-items: center;
+    padding: 70px 16px 60px;
+  }
+
   .dust-portrait {
-    left: 50%;
-    top: 36%;
+    left: auto;
+    top: auto;
     width: min(64vw, 270px);
-    transform: translateX(-50%);
+    transform: none;
+    margin-bottom: 30px;
   }
 
   .line-1 {
-    left: 50%;
-    top: calc(36% - 45px);
+    position: relative;
+    left: auto;
+    top: auto;
     width: min(64vw, 270px);
     font-size: clamp(14px, 4vw, 20px);
     padding: 8px;
-    transform: translateX(-50%);
+    transform: none;
     border-radius: 8px;
+    margin-bottom: 20px;
   }
 
   .typewriter-stage {
-    left: 50%;
-    top: calc(36% + min(64vw, 270px) + 40px);
-    width: min(40vw, 150px);
-    transform: translateX(-50%);
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(50vw, 180px);
+    transform: none;
+    margin-top: 10px;
   }
 }

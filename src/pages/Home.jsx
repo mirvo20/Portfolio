@@ -8,10 +8,10 @@ export default function Home() {
   const handlePortraitComplete = useCallback(() => setPortraitComplete(true), []);
 
   return (
-    <>
-      <TypewriterName active={portraitComplete} />
+    <div className="home-container">
       <DustPortrait onComplete={handlePortraitComplete} />
+      <TypewriterName active={portraitComplete} />
       <VinylPlayer />
-    </>
+    </div>
   );
 }
