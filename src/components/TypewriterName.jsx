@@ -291,7 +291,6 @@ export default function TypewriterName({ active = false }) {
   const [svg, setSvg] = useState('');
   const [typed, setTyped] = useState('');
   const [stageVisible, setStageVisible] = useState(false);
-  const [typingVisible, setTypingVisible] = useState(false);
   const [morphing, setMorphing] = useState(false);
   const [morphed, setMorphed] = useState(false);
 
@@ -314,7 +313,6 @@ export default function TypewriterName({ active = false }) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
       setStageVisible(true);
-      setTypingVisible(true);
       setTyped(NAME);
       return undefined;
     }
@@ -356,7 +354,6 @@ export default function TypewriterName({ active = false }) {
     };
 
     const beginTyping = () => {
-      setTypingVisible(true);
       typeNext();
     };
 
@@ -380,19 +377,21 @@ export default function TypewriterName({ active = false }) {
     };
   }, [svg, active]);
 
+  if (!active) return null;
+
   return (
     <>
+      <p className={`line-1${typed ? ' is-visible' : ''}`} aria-label={NAME}>
+        <span className="typewriter-txt" aria-hidden="true">
+          {typed}
+        </span>
+      </p>
       <div
         className={`typewriter-stage${stageVisible ? ' is-visible' : ''}${morphing ? ' is-morphing' : ''}${morphed ? ' is-morphed' : ''}`}
         ref={boxRef}
         aria-hidden="true"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <p className={`line-1${typingVisible ? ' is-visible' : ''}`} aria-label={NAME}>
-        <span className="typewriter-txt" aria-hidden="true">
-          {typed}
-        </span>
-      </p>
     </>
   );
 }
