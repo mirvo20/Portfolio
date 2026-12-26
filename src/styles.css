@@ -14,77 +14,310 @@ body{
   font-family: 'Anonymous Pro', monospace;  
   background-color: rgb(61, 61, 67); }
 
+/* cassette-deck transport keys */
 .header-btn {
-    float: right;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: clamp(6px, .75vw, 10px);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: clamp(10px, 2vh, 18px) clamp(12px, 2vw, 28px) 0 auto;
+  padding: 10px 12px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, .55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #303035 0%, #27272b 55%, #222226 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .1),
+    inset 0 -1px 0 rgba(0, 0, 0, .55),
+    0 12px 28px rgba(0, 0, 0, .32);
 }
-.selected {
-  color: white;
-  background-color: purple;
 
-}
-
-
-#btn1{
-  font-size: 18px;
-  border: 2px solid gray;
-  width: 84px;
-  height: 40px;
-  text-align: center;
-  margin-top: 4px;
-}
-/* 
-UPdate 2 : turns out this doesnot work great so i looked into stack overflow further 
-and discovered using classlist i can keep the states so did that :)
-.home-btn:focus{
-    background-color: aqua;
-} */
-
-/*while on stack overflow i learned that this is only for when the button is targetting it self only some js tickery has to be used 
-UPDATE: turns out you dont you could just use :focus :P i feel dumb
-/* .home-btn:target{
-  font-size: 18px;
-  border: 2px solid red;
-  border-radius: 100px;
-  width: 100px;
-  height: 100px;
-} */
-
-.contact-btn{
-  font-size: 18px;
-  border: 2px solid gray;
-  width: 84px;
-  height: 40px;
-  text-align: center;
-  margin-top: 4px;
+.nav-key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  width: clamp(104px, 11.6vw, 140px);
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #161619;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 36%),
+    linear-gradient(180deg, #606067 0%, #4a4a50 46%, #38383d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .3),
+    inset 0 -2px 0 rgba(0, 0, 0, .38),
+    0 4px 0 #202024,
+    0 9px 12px rgba(0, 0, 0, .4);
+  color: rgba(236, 229, 214, .48);
+  font-family: inherit;
+  font-size: clamp(13px, 1.2vw, 16px);
+  font-weight: 700;
+  letter-spacing: .075em;
+  line-height: 1;
+  text-transform: uppercase;
   text-decoration: none;
-}
-.skills-btn{
-  font-size: 18px;
-  border: 2px solid gray;
-  width: 84px;
-  height: 40px;
-  text-align: center;
-  margin-top: 4px;
-  text-decoration: none;
+  white-space: nowrap;
+  transform: translateY(0);
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease,
+    color 180ms ease,
+    background 180ms ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.project-btn{
-  text-decoration: none;
-  font-size: 18px;
-  border: 2px solid gray;
-  width: 84px;
-  height: 40px;
-  text-align: center;
-  margin-top: 4px;
+.nav-label {
+  display: block;
+  padding-top: 1px;
+}
+
+.nav-led {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #5a4c32 0%, #332b1c 55%, #1e1a13 100%);
+  box-shadow:
+    0 0 0 1px #121215,
+    0 0 0 2px rgba(255, 255, 255, .09),
+    inset 0 1px 2px rgba(0, 0, 0, .85),
+    0 1px 0 rgba(255, 255, 255, .06);
+  transition: background 180ms ease, box-shadow 220ms ease;
+}
+
+.nav-grip {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 9px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, .35) 0 1px,
+    rgba(255, 255, 255, .08) 1px 2px,
+    transparent 2px 4px
+  );
+  opacity: .65;
+  pointer-events: none;
+}
+
+.nav-key:not(.is-active):hover {
+  color: rgba(248, 240, 220, .82);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -2px 0 rgba(0, 0, 0, .38),
+    0 3px 0 #202024,
+    0 6px 9px rgba(0, 0, 0, .36);
+}
+
+.nav-key:not(.is-active):hover .nav-led {
+  background: radial-gradient(circle at 38% 32%, #b58d4e 0%, #6e5631 48%, #3b3020 100%);
+  box-shadow:
+    0 0 0 1px #121215,
+    0 0 0 2px rgba(255, 255, 255, .09),
+    0 0 5px rgba(226, 166, 72, .35),
+    inset 0 1px 2px rgba(0, 0, 0, .8);
+}
+
+.nav-key:not(.is-active):active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .58),
+    inset 0 0 0 1px rgba(0, 0, 0, .3),
+    0 1px 0 #1d1d20,
+    0 3px 5px rgba(0, 0, 0, .38);
+}
+
+.nav-key.is-active {
+  color: #FFF4D2;
+  transform: translateY(3px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, #44444a 0%, #36363b 58%, #2d2d31 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .58),
+    inset 0 0 0 1px rgba(0, 0, 0, .3),
+    inset 0 -1px 0 rgba(255, 255, 255, .08),
+    0 1px 0 #1d1d20,
+    0 3px 5px rgba(0, 0, 0, .38);
+  text-shadow: 0 0 10px rgba(255, 224, 160, .42);
+}
+
+.nav-key.is-active .nav-led {
+  background: radial-gradient(circle at 38% 32%, #fffbe8 0%, #ffd784 45%, #e79d2d 100%);
+  box-shadow:
+    0 0 0 1px #151518,
+    0 0 0 2px rgba(255, 208, 116, .3),
+    0 0 7px rgba(255, 199, 94, .95),
+    0 0 15px rgba(255, 168, 48, .62);
+}
+
+.nav-key:focus-visible {
+  outline: 2px solid rgba(255, 213, 130, .85);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .header-btn {
+    gap: 4px;
+    margin: 8px 8px 0 auto;
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .nav-key {
+    gap: 4px;
+    width: clamp(66px, 19vw, 76px);
+    height: 36px;
+    padding: 0 5px;
+    font-size: clamp(9.5px, 2.7vw, 11px);
+    letter-spacing: .025em;
+  }
+
+  .nav-led {
+    width: 6px;
+    height: 6px;
+  }
+
+  .nav-grip {
+    display: none;
+  }
+}
+
+/* dust portrait */
+.dust-portrait {
+  position: fixed;
+  left: clamp(24px, 8vw, 150px);
+  top: clamp(120px, 20vh, 230px);
+  width: clamp(230px, 24vw, 360px);
+  aspect-ratio: 2 / 3;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(244, 234, 187, .07), transparent 62%);
+}
+
+.dust-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  opacity: 0;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, .32);
+  transition: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dust-portrait.is-revealed .dust-photo {
+  opacity: 1;
+}
+
+.dust-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dust-canvas.is-faded {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.typewriter-stage {
+  position: fixed;
+  left: 50%;
+  top: 40vh;
+  width: clamp(250px, 29vw, 380px);
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.typewriter-stage.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.typewriter-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .22));
+}
+
+.typewriter-stage svg #artwork {
+  stroke-width: 9;
+}
+
+.tw-key-cover {
+  fill: rgb(61, 61, 67);
+}
+
+.tw-key-overlay .tw-key-move {
+  fill: rgba(244, 234, 187, .24);
+  stroke: #FFF4D2;
+  filter: drop-shadow(0 0 2px rgba(244, 234, 187, .5));
+}
+
+#player {
+  position: fixed;
+  top: clamp(96px, 17vh, 170px);
+  right: clamp(20px, 5vw, 100px);
+  z-index: 1;
+  pointer-events: none;
 }
 
 /* size of the svg */
 #player svg{
-  width: 500px;
-  max-width: 100%;
-  margin-top: 120px;
-  margin-left: 1300px;  
+  display: block;
+  width: clamp(240px, 30vw, 460px);
+  max-width: 42vw;
+  margin: 0;
   rotate: -6deg;
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .25));
+}
+
+@media (max-width: 760px) {
+  .dust-portrait {
+    left: 50%;
+    top: 36%;
+    width: min(64vw, 270px);
+    transform: translateX(-50%);
+  }
+
+  #player {
+    top: auto;
+    right: -18%;
+    bottom: 2%;
+    width: 58vw;
+    opacity: .55;
+  }
+
+  #player svg {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 #record .spin{
@@ -121,29 +354,58 @@ UPDATE: turns out you dont you could just use :focus :P i feel dumb
   transform: rotate(0deg);
 }
 
-/* Credit for the typewriter animation: https://css-tricks.com/snippets/css/typewriter-effect/ */
 .line-1{
-    position: relative;
-    top: 40%;  
-    width: 24em;
-    margin: 0 auto;
-    border-right: 2px solid rgba(255,255,255,.75);
-    font-size: 180%;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    transform: translateY(-50%);
+    position: fixed;
+    z-index: 2;
+    left: clamp(24px, 8vw, 150px);
+    top: calc(clamp(120px, 20vh, 230px) + clamp(345px, 36vw, 540px) + clamp(14px, 2.2vh, 22px));
+    width: clamp(230px, 24vw, 360px);
+    margin: 0;
+    font-size: clamp(22px, 2.35vw, 34px);
+    line-height: 1.15;
+    text-align: left;
+    white-space: pre;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.line-1.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.line-1::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  background: #F4EABB;
+  box-shadow: 0 0 8px rgba(244, 234, 187, .55);
+  vertical-align: -0.15em;
+  animation: blinkCursor 640ms steps(1) infinite;
 }
 
 .typewriter-txt{
-  animation: typewriter 2s steps(18) 0.3s 1 normal both,
-  blinkTextCursor 500ms steps(18) infinite normal;
+  white-space: pre;
 }
-@keyframes typewriter{
-  from{width: 0;}
-  to{width: 18ch;}
+
+@keyframes blinkCursor{
+  0%, 45%{opacity: 1;}
+  50%, 100%{opacity: 0;}
 }
-@keyframes blinkTextCursor{
-  from{border-right-color: rgba(255,255,255,.75);}
-  to{border-right-color: transparent;}
+
+@media (max-width: 760px) {
+  .line-1 {
+    left: 50%;
+    top: calc(36% + min(96vw, 405px) + 14px);
+    width: min(64vw, 270px);
+    font-size: clamp(20px, 6.1vw, 26px);
+    transform: translateX(-50%);
+  }
+
+  .typewriter-stage {
+    top: 23vh;
+    width: min(58vw, 220px);
+  }
 }
