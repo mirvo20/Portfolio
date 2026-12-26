@@ -3,14 +3,16 @@ import { assetUrl } from '../lib/assets.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const NAME = 'I am Samir Ghimire';
-const REVEAL_DELAY = 180;
-const DRAW_BUDGET = 2500;
-const DRAW_WEIGHT = 0.68;
-const MIN_STROKE_DURATION = 9;
-const MAX_STROKE_DURATION = 620;
-const TYPE_DELAY = 160;
-const CHAR_INTERVAL = 108;
-const PRESS_DURATION = 96;
+const REVEAL_DELAY = 100;
+const DRAW_BUDGET = 1800;
+const DRAW_WEIGHT = 0.5;
+const MIN_STROKE_DURATION = 8;
+const MAX_STROKE_DURATION = 400;
+const TYPE_DELAY = 200;
+const CHAR_INTERVAL = 80;
+const PRESS_DURATION = 80;
+const MORPH_DELAY = 500;
+const MORPH_DURATION = 1200;
 
 const DRAW_GROUP_ORDER = [
   'body-shell',
@@ -146,8 +148,8 @@ function prepareLineDraw(svg) {
     let delay = 0;
     items.forEach(({ path }, index) => {
       const duration = durations[index];
-      path.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(.35, 0, .25, 1) ${delay}ms`;
-      delay += duration;
+      path.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(0.4, 0, 0.2, 1) ${delay}ms`;
+      delay += duration * 0.7;
     });
 
     rafId = requestAnimationFrame(() => {
@@ -290,6 +292,8 @@ export default function TypewriterName({ active = false }) {
   const [typed, setTyped] = useState('');
   const [stageVisible, setStageVisible] = useState(false);
   const [typingVisible, setTypingVisible] = useState(false);
+  const [morphing, setMorphing] = useState(false);
+  const [morphed, setMorphed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -326,6 +330,15 @@ export default function TypewriterName({ active = false }) {
     let revealTimer = 0;
     let typingTimer = 0;
     let stepTimer = 0;
+    let morphTimer = 0;
+    let completeTimer = 0;
+
+    const startMorph = () => {
+      setMorphing(true);
+      morphTimer = window.setTimeout(() => {
+        setMorphed(true);
+      }, MORPH_DURATION);
+    };
 
     const typeNext = () => {
       const char = NAME[charIndex];
@@ -337,6 +350,8 @@ export default function TypewriterName({ active = false }) {
 
       if (charIndex < NAME.length) {
         stepTimer = window.setTimeout(typeNext, CHAR_INTERVAL);
+      } else {
+        completeTimer = window.setTimeout(startMorph, MORPH_DELAY);
       }
     };
 
@@ -358,6 +373,8 @@ export default function TypewriterName({ active = false }) {
       clearTimeout(revealTimer);
       clearTimeout(typingTimer);
       clearTimeout(stepTimer);
+      clearTimeout(morphTimer);
+      clearTimeout(completeTimer);
       typewriter.cleanup();
       draw?.cleanup();
     };
@@ -365,17 +382,17 @@ export default function TypewriterName({ active = false }) {
 
   return (
     <>
+      <div
+        className={`typewriter-stage${stageVisible ? ' is-visible' : ''}${morphing ? ' is-morphing' : ''}${morphed ? ' is-morphed' : ''}`}
+        ref={boxRef}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
       <p className={`line-1${typingVisible ? ' is-visible' : ''}`} aria-label={NAME}>
         <span className="typewriter-txt" aria-hidden="true">
           {typed}
         </span>
       </p>
-      <div
-        className={`typewriter-stage${stageVisible ? ' is-visible' : ''}`}
-        ref={boxRef}
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
     </>
   );
 }
