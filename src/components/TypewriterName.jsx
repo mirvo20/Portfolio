@@ -286,7 +286,7 @@ function setupTypewriter(box) {
   };
 }
 
-export default function TypewriterName({ active = false }) {
+export default function TypewriterName({ active = false, onMorphComplete }) {
   const boxRef = useRef(null);
   const [svg, setSvg] = useState('');
   const [typed, setTyped] = useState('');
@@ -335,6 +335,7 @@ export default function TypewriterName({ active = false }) {
       setMorphing(true);
       morphTimer = window.setTimeout(() => {
         setMorphed(true);
+        if (onMorphComplete) onMorphComplete();
       }, MORPH_DURATION);
     };
 

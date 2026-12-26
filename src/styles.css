@@ -202,7 +202,7 @@ body{
 .dust-portrait {
   position: relative;
   width: clamp(230px, 24vw, 360px);
-  margin-left: clamp(24px, 8vw, 150px);
+  margin-bottom: 30px;
   aspect-ratio: 2 / 3;
   z-index: 0;
   pointer-events: none;
@@ -238,8 +238,9 @@ body{
 .home-container {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(100px, 15vh, 150px) clamp(16px, 4vw, 40px) clamp(60px, 10vh, 100px);
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 4vh, 40px) clamp(16px, 4vw, 40px);
   min-height: 100vh;
 }
 
@@ -251,8 +252,7 @@ body{
 .typewriter-stage {
   position: relative;
   width: clamp(160px, 18vw, 240px);
-  margin-top: 30px;
-  margin-left: clamp(24px, 8vw, 150px);
+  margin: 0 auto;
   z-index: 1;
   pointer-events: none;
   opacity: 0;
@@ -315,18 +315,28 @@ body{
 }
 
 #player {
-  position: fixed;
-  top: clamp(96px, 17vh, 170px);
-  right: clamp(20px, 5vw, 100px);
+  position: relative;
+  margin: 40px auto 0;
   z-index: 1;
   pointer-events: none;
+  animation: vinylFadeIn 0.8s ease-out forwards;
+}
+
+@keyframes vinylFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* size of the svg */
 #player svg{
   display: block;
-  width: clamp(240px, 30vw, 460px);
-  max-width: 42vw;
+  width: clamp(200px, 25vw, 360px);
   margin: 0;
   rotate: -6deg;
   filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .25));
@@ -334,23 +344,7 @@ body{
 
 @media (max-width: 760px) {
   .dust-portrait {
-    left: 50%;
-    top: 36%;
     width: min(64vw, 270px);
-    transform: translateX(-50%);
-  }
-
-  #player {
-    top: auto;
-    right: -18%;
-    bottom: 2%;
-    width: 58vw;
-    opacity: .55;
-  }
-
-  #player svg {
-    width: 100%;
-    max-width: none;
   }
 }
 
@@ -392,7 +386,7 @@ body{
     position: relative;
     z-index: 3;
     width: clamp(320px, 40vw, 520px);
-    margin: 0 auto 20px auto;
+    margin: 0 auto 30px auto;
     padding: clamp(12px, 1.5vw, 20px);
     font-size: clamp(24px, 3vw, 42px);
     line-height: 1.3;
@@ -466,7 +460,8 @@ body{
 @media (max-width: 760px) {
   .home-container {
     align-items: center;
-    padding: 80px 16px 60px;
+    justify-content: center;
+    padding: 40px 16px;
   }
 
   .dust-portrait {
@@ -479,10 +474,18 @@ body{
     font-size: clamp(18px, 5vw, 26px);
     padding: 10px;
     border-radius: 8px;
+    margin-bottom: 20px;
   }
 
   .typewriter-stage {
-    margin-left: 0;
     width: min(50vw, 180px);
+  }
+
+  #player {
+    margin-top: 30px;
+  }
+
+  #player svg {
+    width: min(45vw, 200px);
   }
 }
