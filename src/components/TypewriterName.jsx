@@ -5,6 +5,7 @@ import VinylPlayer from './VinylPlayer.jsx';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const NAME = 'I am Samir Ghimire';
+const TAGLINE = 'CTO and software engineer.';
 const REVEAL_DELAY = 100;
 const DRAW_BUDGET = 1800;
 const DRAW_WEIGHT = 0.5;
@@ -12,9 +13,33 @@ const MIN_STROKE_DURATION = 8;
 const MAX_STROKE_DURATION = 400;
 const TYPE_DELAY = 200;
 const CHAR_INTERVAL = 80;
+const TAGLINE_DELAY = 420;
+const TAGLINE_INTERVAL = 26;
+const SENTENCE_PAUSE = 180;
 const PRESS_DURATION = 80;
-const MORPH_DELAY = 550;
+const MORPH_DELAY = 650;
 const REDUCED_MOTION_HOLD = 350;
+
+function DotCursor() {
+  return (
+    <span className="dot-cursor" aria-hidden="true">
+      <span className="dot">.</span>
+      <span className="dot">.</span>
+      <span className="dot">.</span>
+    </span>
+  );
+}
+
+function TypedTagline({ value }) {
+  if (!value) return null;
+
+  return (
+    <>
+      {value}
+      <DotCursor />
+    </>
+  );
+}
 
 const DRAW_GROUP_ORDER = [
   'body-shell',
@@ -295,6 +320,7 @@ export default function TypewriterName({ active = false }) {
   const [typewriterSvg, setTypewriterSvg] = useState('');
   const [playerSvg, setPlayerSvg] = useState('');
   const [typed, setTyped] = useState('');
+  const [tagline, setTagline] = useState('');
   const [stageVisible, setStageVisible] = useState(false);
   const [typewriterGone, setTypewriterGone] = useState(false);
   const [playerVisible, setPlayerVisible] = useState(false);
@@ -332,6 +358,7 @@ export default function TypewriterName({ active = false }) {
     if (reducedMotion) {
       setStageVisible(true);
       setTyped(NAME);
+      setTagline(TAGLINE);
       const timer = window.setTimeout(() => {
         setTypewriterGone(true);
         setPlayerVisible(true);
@@ -348,6 +375,7 @@ export default function TypewriterName({ active = false }) {
     setStageVisible(true);
 
     let charIndex = 0;
+    let taglineIndex = 0;
     let morphRun = null;
     const timers = new Set();
 
@@ -422,6 +450,25 @@ export default function TypewriterName({ active = false }) {
       if (charIndex < NAME.length) {
         later(typeNext, CHAR_INTERVAL);
       } else {
+        later(typeTaglineNext, TAGLINE_DELAY);
+      }
+    };
+
+    const typeTaglineNext = () => {
+      const char = TAGLINE[taglineIndex];
+      if (char === undefined) {
+        later(startMorph, MORPH_DELAY);
+        return;
+      }
+
+      setTagline(TAGLINE.slice(0, taglineIndex + 1));
+      typewriter.pressCharacter(char);
+      taglineIndex += 1;
+
+      if (taglineIndex < TAGLINE.length) {
+        const pause = '.,;'.includes(char) ? SENTENCE_PAUSE : 0;
+        later(typeTaglineNext, TAGLINE_INTERVAL + pause);
+      } else {
         later(startMorph, MORPH_DELAY);
       }
     };
@@ -455,16 +502,22 @@ export default function TypewriterName({ active = false }) {
 
   return (
     <div className="hero">
-      <p className={`line-1${typed ? ' is-visible' : ''}`} aria-label={NAME}>
-        <span className="typewriter-txt" aria-hidden="true">
-          {typed}
-          <span className="dot-cursor" aria-hidden="true">
-            <span className="dot">.</span>
-            <span className="dot">.</span>
-            <span className="dot">.</span>
+      <div className="hero-copy">
+        <p className={`line-1${typed ? ' is-visible' : ''}`} aria-label={NAME}>
+          <span className="typewriter-txt" aria-hidden="true">
+            {typed}
+            {!tagline && <DotCursor />}
           </span>
-        </span>
-      </p>
+        </p>
+        <p className={`line-2${tagline ? ' is-visible' : ''}`} aria-label={TAGLINE}>
+          <span className="line-2-sizer" aria-hidden="true">
+            {TAGLINE}
+          </span>
+          <span className="line-2-typed" aria-hidden="true">
+            <TypedTagline value={tagline} />
+          </span>
+        </p>
+      </div>
       <div className="hero-scene">
         <div
           className={`typewriter-stage${stageVisible ? ' is-visible' : ''}${typewriterGone ? ' is-gone' : ''}`}

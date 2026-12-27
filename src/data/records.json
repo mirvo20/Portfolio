@@ -1,0 +1,588 @@
+[
+  {
+    "id": "portfolio",
+    "title": "This Portfolio",
+    "repo": null,
+    "date": "2026-12-26",
+    "year": 2026,
+    "problem": "I wanted a portfolio that felt like my own hardware rather than a template, while staying a static site I could host on GitHub Pages.",
+    "decision": "I built a Vite and React single-page app with hash routing, a dust-portrait hero that types itself out and morphs a typewriter into a gramophone, and four mixtapes of animated skill cassettes.",
+    "result": "A static portfolio with an animated home sequence, a minimal Skills shelf and a record platter for browsing 26 project records.",
+    "tags": [
+      "Vite",
+      "React Router",
+      "Canvas",
+      "CSS animation",
+      "GitHub Pages"
+    ],
+    "skills": [
+      "React",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "reg-hack",
+    "title": "Event-Day Check-In",
+    "repo": "reg-hack",
+    "date": "2026-12-03",
+    "year": 2026,
+    "problem": "Event staff needed a fast, reliable way to check attendees in and track IDs on hackathon event day without relying on a heavyweight platform.",
+    "decision": "I built a Flask app around attendee import, team lookup and configurable checklists, keeping data in SQLite WAL storage with tests and a systemd unit for Linux deployments.",
+    "result": "A staff-facing check-in and ID tracker that runs on a small Linux box and covers the full event-day flow.",
+    "tags": [
+      "Python",
+      "SQLite",
+      "Jinja",
+      "Gunicorn",
+      "pytest"
+    ],
+    "skills": [
+      "Flask",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Linux",
+      "Git"
+    ]
+  },
+  {
+    "id": "eng-act-v",
+    "title": "The Merchant of Venice: Act V",
+    "repo": "eng-act-V",
+    "date": "2026-10-05",
+    "year": 2026,
+    "problem": "A literature presentation on Act V of The Merchant of Venice could easily turn into a wall of text or a slideshow that breaks the flow of the scene.",
+    "decision": "I made it an interactive, scroll-free presentation with clear slides, keyboard navigation and swipe gestures for touch screens.",
+    "result": "A self-contained presentation that walks through Act V one step at a time with the same controls on desktop and mobile.",
+    "tags": [
+      "Presentation",
+      "Keyboard UI",
+      "Touch gestures"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "bt-speaker",
+    "title": "BT Woofer Audio Link",
+    "repo": "bt-speaker",
+    "liveUrl": "https://mirvo19.github.io/bt-speaker/",
+    "liveLabel": "PC sender",
+    "date": "2026-09-26",
+    "year": 2026,
+    "problem": "I wanted to stream live Windows system audio to an Android phone over local Wi-Fi without cables or a cloud relay.",
+    "decision": "I paired a Kotlin receiver service with a browser AudioWorklet PCM sender, wrapped TLS trust setup in a one-time helper, and added an APK build workflow.",
+    "result": "A local audio link with a browser-based PC sender and an Android receiver APK built through GitHub Actions.",
+    "tags": [
+      "Kotlin",
+      "Android",
+      "AudioWorklet",
+      "TLS",
+      "GitHub Actions"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "deerhack26-submit",
+    "title": "DeerHack '26 Submissions Portal",
+    "repo": "deerhack26-submit",
+    "date": "2026-09-22",
+    "year": 2026,
+    "problem": "DeerHack 2026 needed one place for teams to submit projects and for staff to review them without passing spreadsheets around.",
+    "decision": "I built a Flask and Supabase portal with team submissions, staff accounts, moderation, rooms, access codes, audit logs and rate limiting.",
+    "result": "A role-aware submissions portal that handles the full intake and moderation flow for the event.",
+    "tags": [
+      "Python",
+      "Supabase",
+      "Jinja",
+      "Flask-Limiter"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "deerhack26-event-day",
+    "title": "DeerHack '26 Event-Day Display",
+    "repo": "deerhack26-event-day",
+    "date": "2026-09-22",
+    "year": 2026,
+    "problem": "On event day, attendees and staff needed a live display plus a safe way to manage what appeared on it.",
+    "decision": "I used Flask with Supabase tables, storage buckets and row-level security, pairing the public display with a login-protected admin console.",
+    "result": "A live event-day display controlled through an authenticated admin area, with data access locked down at the database level.",
+    "tags": [
+      "Python",
+      "Supabase",
+      "Jinja",
+      "Vercel"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "smart-dustbin-bt-dbm",
+    "title": "Smart Dustbin",
+    "repo": "smart-dustbin-bt-dbm",
+    "date": "2026-09-16",
+    "year": 2026,
+    "problem": "I wanted a bin lid that opens without anyone touching it and can still be controlled and monitored over Bluetooth.",
+    "decision": "I wrote ESP32 firmware with BLE control, an IR-triggered servo lid, a four-wheel drive stage and signal-strength awareness.",
+    "result": "A smart dustbin prototype that combines touchless lid control, remote BLE commands and a drivable chassis.",
+    "tags": [
+      "ESP32",
+      "BLE",
+      "Servo",
+      "Firmware"
+    ],
+    "skills": [
+      "Arduino",
+      "C",
+      "C++",
+      "Git"
+    ]
+  },
+  {
+    "id": "paper-sim",
+    "title": "Glide: Paper Airplane Wind Tunnel",
+    "repo": "paper-sim",
+    "date": "2026-09-14",
+    "year": 2026,
+    "problem": "Paper airplane experiments are over in a second, so it is hard to see why one fold flies better than another.",
+    "decision": "I built a browser simulation that lets you fold a plane in the studio, tune each fold and launch it through a canvas-rendered gust tunnel.",
+    "result": "An interactive wind tunnel where every fold choice carries straight into the flight.",
+    "tags": [
+      "HTML5 Canvas",
+      "Simulation"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "temphumbackend",
+    "title": "Temperature & Humidity IoT Backend",
+    "repo": "temphumbackend",
+    "date": "2026-08-18",
+    "year": 2026,
+    "problem": "I needed a backend that could ingest temperature and humidity readings from an ESP32 logger and serve them back to clients.",
+    "decision": "I wrote a Flask REST API with CORS enabled and packaged it as a Vercel serverless function.",
+    "result": "A deployable API for per-device readings that can sit behind the sensor logger and a dashboard.",
+    "tags": [
+      "Python",
+      "ESP32",
+      "REST API",
+      "Vercel"
+    ],
+    "skills": [
+      "Flask",
+      "Arduino",
+      "C",
+      "C++",
+      "Git"
+    ]
+  },
+  {
+    "id": "multiverse-of-iot",
+    "title": "Multiverse of IoT",
+    "repo": "multiverse-of-IoT",
+    "date": "2026-08-17",
+    "year": 2026,
+    "problem": "The IoT project needed more than code: it needed a circuit and a board that could carry the design from schematic to copper.",
+    "decision": "I drew the schematic and laid out the PCB in KiCad.",
+    "result": "A complete KiCad project covering both the circuit diagram and the PCB layout.",
+    "tags": [
+      "KiCad",
+      "PCB design",
+      "Schematic"
+    ],
+    "skills": [
+      "Git"
+    ]
+  },
+  {
+    "id": "pres",
+    "title": "AI Is Just a Good Guesser",
+    "repo": "pres",
+    "date": "2026-08-10",
+    "year": 2026,
+    "problem": "Explaining how language models work can get abstract quickly, and a static deck does not show the guessing in action.",
+    "decision": "I built a self-contained HTML talk deck with animated probability bars, token-guessing simulations and keyboard navigation.",
+    "result": "A presentation that lets the audience watch next-token guessing instead of just hearing it described.",
+    "tags": [
+      "Presentation",
+      "Animation"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "web-play",
+    "title": "HC CDN Player",
+    "repo": "web-play",
+    "date": "2026-08-09",
+    "year": 2026,
+    "problem": "Serving video reliably means transcoding it into streaming formats and getting the segments onto a CDN without a manual pipeline.",
+    "decision": "I built a Flask pipeline that accepts uploads and uses FFmpeg to transcode them into HLS variants, with background jobs, analytics, JWT auth and SQLAlchemy metadata, deployed behind Gunicorn, NGINX and systemd on Linux.",
+    "result": "An end-to-end upload-to-CDN video workflow with access control and operational pieces in place.",
+    "tags": [
+      "Python",
+      "FFmpeg",
+      "HLS",
+      "SQLAlchemy",
+      "JWT",
+      "Gunicorn"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "NGINX",
+      "Linux",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "meshy-mesh",
+    "title": "meshy-mesh",
+    "repo": "meshy-mesh",
+    "date": "2026-07-26",
+    "year": 2026,
+    "problem": "I wanted to render a 3D Rubik's Cube in the browser without pulling in a WebGL engine.",
+    "decision": "I rendered the cube purely with 2D canvas and added a free camera, animated moves, solution-method visualisation and a self-solve mode.",
+    "result": "A lightweight 3D cube demo with full camera control that can walk through a solution or solve itself.",
+    "tags": [
+      "Canvas",
+      "3D graphics",
+      "Rubik's Cube"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "air-draw",
+    "title": "Air Draw",
+    "repo": "Air-draw",
+    "date": "2026-06-23",
+    "year": 2026,
+    "problem": "Drawing on a computer usually means touching something; I wanted to draw in mid-air using only a webcam.",
+    "decision": "I combined MediaPipe hand tracking with OpenCV to paint the trail and render a glowing hand skeleton, then added a GitHub Actions workflow that packages a Windows EXE on release.",
+    "result": "A webcam-only drawing app with a packaged Windows build produced on release.",
+    "tags": [
+      "Python",
+      "OpenCV",
+      "MediaPipe",
+      "GitHub Actions"
+    ],
+    "skills": [
+      "Git"
+    ]
+  },
+  {
+    "id": "room",
+    "title": "Room Monitor",
+    "repo": "room",
+    "date": "2026-06-02",
+    "year": 2026,
+    "problem": "I wanted to keep an eye on room temperature and humidity remotely, with a dashboard that was easy to read at a glance.",
+    "decision": "I paired an ESP8266 and AHT20 node that pushes readings to ThingSpeak with a light/dark web dashboard using Chart.js and a Python serial uploader.",
+    "result": "A room sensor setup with cloud-stored readings and a dashboard that shows them as clear graphs.",
+    "tags": [
+      "ESP8266",
+      "ThingSpeak",
+      "Chart.js",
+      "Python"
+    ],
+    "skills": [
+      "Arduino",
+      "C",
+      "C++",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "ai-interface",
+    "title": "FuddiG AI",
+    "repo": "AI-interface",
+    "date": "2026-05-30",
+    "year": 2026,
+    "problem": "I wanted a multi-model AI chat interface that uses my own API key and runs without a backend or framework.",
+    "decision": "I built it in vanilla JS with streaming requests, a model picker, token and cost readouts, Markdown with KaTeX and code highlighting, and a dark theme saved in localStorage.",
+    "result": "A bring-your-own-key chat interface that runs entirely in the browser.",
+    "tags": [
+      "Vanilla JS",
+      "AI chat UI",
+      "KaTeX",
+      "highlight.js"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "nepali-astrology",
+    "title": "Nepali Astrology Booking Platform",
+    "repo": "nepali-astrology",
+    "date": "2026-05-28",
+    "year": 2026,
+    "problem": "An astrology practice needed a public site and a way to take bookings without stitching together separate tools.",
+    "decision": "I built a CMS-driven Flask and Supabase platform with astrologer profiles, availability and bookings, plus a blog, gallery, FAQs, testimonials and an admin panel, configured for a custom domain on Vercel.",
+    "result": "A single platform covering both the public content and the booking flow, managed from an admin panel.",
+    "tags": [
+      "Python",
+      "Supabase",
+      "Jinja",
+      "Stripe (stub)",
+      "Vercel"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "oled-animation",
+    "title": "OLED Animation",
+    "repo": "Oled-animation",
+    "date": "2026-05-10",
+    "year": 2026,
+    "problem": "An SSD1306 OLED is tiny and has little memory, so I wanted it to show useful information and still play short clips.",
+    "decision": "I wrote ESP32 firmware with a clock, AHT20 readings, a local web server, saved preferences and LittleFS playback, plus a Python OpenCV converter that renders video into 128x64 frames.",
+    "result": "An OLED display that shows live info and plays converted video stored on the device.",
+    "tags": [
+      "ESP32",
+      "SSD1306",
+      "LittleFS",
+      "OpenCV",
+      "Python"
+    ],
+    "skills": [
+      "Arduino",
+      "C",
+      "C++",
+      "Git"
+    ]
+  },
+  {
+    "id": "workout",
+    "title": "LOGIT Workout Logger",
+    "repo": "Workout",
+    "date": "2026-05-02",
+    "year": 2026,
+    "problem": "I wanted a quick way to log workouts and track history without creating an account or relying on a server.",
+    "decision": "I stored logs in IndexedDB and built a dashboard, history, custom routines and settings around them, using Motion One for view transitions.",
+    "result": "A local-first workout logger with a dashboard and history that needs no backend.",
+    "tags": [
+      "IndexedDB",
+      "Motion One"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "ecomm-labs",
+    "title": "Ecomm Labs",
+    "repo": "ecomm-labs",
+    "date": "2026-04-21",
+    "year": 2026,
+    "problem": "I wanted a responsive agency landing page that stayed readable and editorial on both desktop and mobile.",
+    "decision": "I built it around an editorial typographic layout with a mobile menu, service sections and a work gallery.",
+    "result": "A responsive landing page with clean mobile navigation and a gallery that puts the work first.",
+    "tags": [
+      "Landing page",
+      "Responsive UI"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "bios-portfolio",
+    "title": "BIOS Portfolio",
+    "repo": "BIOS-Portfolio",
+    "date": "2026-02-20",
+    "year": 2026,
+    "problem": "I wanted an earlier personal site that felt like booting an old machine rather than scrolling a standard template.",
+    "decision": "I styled the site as a retro BIOS boot sequence with a boot screen and terminal-flavoured sections.",
+    "result": "A portfolio that walks visitors through a BIOS-style startup before showing the content.",
+    "tags": [
+      "Retro UI",
+      "Boot sequence"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "dss-literature-evaluation",
+    "title": "DSS Talk Event Management",
+    "repo": "DSS-Literature-Evaluation",
+    "date": "2026-02-15",
+    "year": 2026,
+    "problem": "Debate, Presentation and Extempore events needed one platform for bilingual participants, judges and results.",
+    "decision": "I built a Flask and Supabase app with an English/Nepali interface, Supabase auth, temporary judge permissions, random participant selection, CSV imports and result publishing.",
+    "result": "A full event platform that handles participants, judging and results from one admin flow.",
+    "tags": [
+      "Python",
+      "Supabase",
+      "Jinja",
+      "Bilingual",
+      "Vercel"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "leaderboard-exhibit",
+    "title": "Leaderboard Exhibit",
+    "repo": "leaderboard-exhibit",
+    "date": "2026-01-30",
+    "year": 2026,
+    "problem": "An exhibition needed a live leaderboard that stayed current and was simple to update on site.",
+    "decision": "I built a Flask API on Supabase that feeds an auto-refreshing display, with score entry and editing built in.",
+    "result": "A self-updating exhibition leaderboard with a small admin flow for entering and correcting scores.",
+    "tags": [
+      "Python",
+      "Supabase",
+      "REST API"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "re-sms",
+    "title": "School Management System",
+    "repo": "RE-SMS",
+    "date": "2026-01-22",
+    "year": 2026,
+    "problem": "A Laravel school management system needed a Python rebuild that could cover admissions, academics and daily school operations.",
+    "decision": "I rebuilt it on Flask with roles for admins, teachers, students and parents, modules for admissions, classes, subjects, exams and marks, timetables, fees, dormitories, result PINs and reports, and deployment notes for Gunicorn and NGINX.",
+    "result": "A complete Flask school management system with role-separated modules and deployment notes for Linux.",
+    "tags": [
+      "Python",
+      "SQLAlchemy",
+      "Supabase",
+      "Gunicorn",
+      "Bootstrap"
+    ],
+    "skills": [
+      "Flask",
+      "PostgreSQL",
+      "HTML",
+      "CSS3",
+      "JS",
+      "NGINX",
+      "Linux",
+      "Git"
+    ]
+  },
+  {
+    "id": "fitness-tracker",
+    "title": "Fitness Tracker",
+    "repo": "fitness-tracker",
+    "date": "2025-09-17",
+    "year": 2025,
+    "problem": "I wanted a simple way to log workouts, set weekly goals and follow progress without installing anything.",
+    "decision": "I built it in vanilla JS with localStorage persistence, a modular CSS and JS structure, custom exercises and light/dark themes.",
+    "result": "A browser workout tracker with weekly goals, custom exercises and a history view.",
+    "tags": [
+      "LocalStorage",
+      "Responsive UI"
+    ],
+    "skills": [
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  },
+  {
+    "id": "real-installs-viewer",
+    "title": "Real Installs Viewer",
+    "repo": "Real-installs-viewer-py",
+    "date": "2025-09-12",
+    "year": 2025,
+    "problem": "Google Play shows rounded install counts, which hides the actual number of installs behind a label like 10,000+.",
+    "decision": "I wrote a small Flask tool that looks up any Google Play app through google-play-scraper, with a CLI fallback when the web UI is not handy.",
+    "result": "A quick way to see the exact realInstalls number next to the rounded count, rating and reviews.",
+    "tags": [
+      "Python",
+      "google-play-scraper",
+      "Gunicorn"
+    ],
+    "skills": [
+      "Flask",
+      "HTML",
+      "CSS3",
+      "JS",
+      "Git"
+    ]
+  }
+]

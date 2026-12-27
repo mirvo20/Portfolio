@@ -6,7 +6,7 @@ function CassetteArt({ src }) {
   const extension = src.split('.').pop().toLowerCase();
 
   if (extension === 'html') {
-    return <iframe src={url} sandbox="" loading="lazy" title="" />;
+    return <iframe src={url} sandbox="" loading="lazy" title="" tabIndex={-1} aria-hidden="true" />;
   }
 
   return <img src={url} alt="" />;

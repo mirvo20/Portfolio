@@ -1,45 +1,40 @@
+/* ---------- cassette artwork (shared) ---------- */
 
-#shelf{
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 50px;
-  padding-bottom: 50px;
-}
-
-.cassette-box{
-  width: 300px;
+.cassette-box {
+  width: 100%;
   position: relative;
   container-type: inline-size;
 }
 
-.cassette-box svg{
-  width: 100%;;
+.cassette-box svg {
+  width: 100%;
   height: auto;
   display: block;
 }
 
-.cassette-art{
-    position: absolute;
-    left: 8.3%;
-    top: 12.1%;
-    width: 10.3%;
-    height: 16.5%;
-    overflow: hidden;
-    border-radius: 12%;
-    pointer-events: none;
+.cassette-art {
+  position: absolute;
+  left: 8.3%;
+  top: 12.1%;
+  width: 10.3%;
+  height: 16.5%;
+  overflow: hidden;
+  border-radius: 12%;
+  pointer-events: none;
 }
 
-.cassette-art img, .cassette-art iframe{
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    border: 0;
-    display: block;
+.cassette-art img,
+.cassette-art iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+  display: block;
+  pointer-events: none;
 }
 
-.cassette-name, .cassette-tagline{
+.cassette-name,
+.cassette-tagline {
   position: absolute;
   left: 20.7%;
   right: 58.6%;
@@ -53,7 +48,7 @@
   pointer-events: none;
 }
 
-.cassette-name{
+.cassette-name {
   top: var(--name-top, 15.4%);
   left: var(--name-left, 20.7%);
   right: 25%;
@@ -63,40 +58,390 @@
 }
 
 /* each cassette has its label lines in a slightly different place */
-.cassette-1{ --name-top: 15.6%; --name-left: 21.8%; }
-.cassette-2{ --name-top: 20.1%; --name-left: 21.8%; --name-size: 3.7cqw; }
-.cassette-3{ --name-top: 15.1%; --name-left: 21.8%; }
-.cassette-4{ --name-top: 24.8%; --name-left: 20.7%; }
-.cassette-5{ --name-top: 24.8%; --name-left: 21.8%; }
-.cassette-6{ --name-top: 19.7%; --name-left: 21.8%; --name-size: 3.7cqw; }
-.cassette-7{ --name-top: 24.8%; --name-left: 20.7%; }
-.cassette-8{ --name-top: 20.85%; --name-left: 21.1%; --name-size: 3.5cqw; }
-.cassette-9{ --name-top: 22.4%; --name-left: 20.7%; --name-size: 4.0cqw; }
-.cassette-10{ --name-top: 22.1%; --name-left: 21.8%; --name-size: 3.6cqw; }
-.cassette-11{ --name-top: 17.3%; --name-left: 21.8%; }
-.cassette-12{ --name-top: 21.4%; --name-left: 20.7%; }
+.cassette-1 { --name-top: 15.6%; --name-left: 21.8%; }
+.cassette-2 { --name-top: 20.1%; --name-left: 21.8%; --name-size: 3.7cqw; }
+.cassette-3 { --name-top: 15.1%; --name-left: 21.8%; }
+.cassette-4 { --name-top: 24.8%; --name-left: 20.7%; }
+.cassette-5 { --name-top: 24.8%; --name-left: 21.8%; }
+.cassette-6 { --name-top: 19.7%; --name-left: 21.8%; --name-size: 3.7cqw; }
+.cassette-7 { --name-top: 24.8%; --name-left: 20.7%; }
+.cassette-8 { --name-top: 20.85%; --name-left: 21.1%; --name-size: 3.5cqw; }
+.cassette-9 { --name-top: 22.4%; --name-left: 20.7%; --name-size: 4.0cqw; }
+.cassette-10 { --name-top: 22.1%; --name-left: 21.8%; --name-size: 3.6cqw; }
+.cassette-11 { --name-top: 17.3%; --name-left: 21.8%; }
+.cassette-12 { --name-top: 21.4%; --name-left: 20.7%; }
 
-.cassette-tagline{
-    top: 23.6%;
-    font-size: 3.2cqw;
+.cassette-tagline {
+  top: 23.6%;
+  font-size: 3.2cqw;
 }
 
-.cassette-blurb{
+.cassette-blurb {
   position: absolute;
   left: 50%;
-  bottom: 105%;
+  bottom: 106%;
   transform: translateX(-50%);
-  padding: .4em .8em;
+  width: max-content;
+  max-width: min(260px, 78vw);
+  padding: .45em .75em;
   background: #111;
   color: #fff;
+  border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 6px;
-  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
   opacity: 0;
   pointer-events: none;
   transition: opacity .2s;
   z-index: 10;
 }
 
-.cassette-box:hover .cassette-blurb{
+.cassette-box:hover .cassette-blurb,
+.cassette-box:focus-within .cassette-blurb,
+.skill-card:focus-visible .cassette-blurb {
   opacity: 1;
+}
+
+/* ---------- skills page: bare cassettes on four mixtapes ---------- */
+
+.skills-page {
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+
+.skills-head {
+  padding-bottom: clamp(20px, 2.2vw, 30px);
+}
+
+.skills-head h1 {
+  margin-bottom: 0;
+}
+
+.mixtapes {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(38px, 5vw, 60px);
+  width: min(1240px, calc(100% - clamp(32px, 8vw, 80px)));
+  margin: 0 auto;
+}
+
+.mixtape {
+  scroll-margin-top: 92px;
+}
+
+.mixtape-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 0 2px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* vintage shop sign hanging from an iron bracket on the left edge */
+
+.mixtape-sign {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  padding-top: 28px;
+  color: #FFF4D2;
+  line-height: 1.2;
+  letter-spacing: .02em;
+}
+
+.mixtape-sign-arm {
+  position: absolute;
+  top: 3px;
+  left: -5px;
+  right: -6px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #707a81 0%, #39434a 45%, #141a1e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 236, 240, .26),
+    0 2px 4px rgba(0, 0, 0, .4);
+  z-index: 3;
+}
+
+/* wall plate bolted to the left edge */
+.mixtape-sign-arm::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -8px;
+  width: 9px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #667077 0%, #333c42 52%, #11161a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 236, 240, .28),
+    inset 0 -1px 0 rgba(0, 0, 0, .55),
+    0 2px 5px rgba(0, 0, 0, .44);
+}
+
+.mixtape-sign-chain {
+  position: absolute;
+  top: 6px;
+  width: 5px;
+  height: 29px;
+  background: repeating-linear-gradient(180deg, #c3ccc7 0 1px, #748086 1px 3px, #1b2227 3px 4px, transparent 4px 6px);
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, .55));
+  z-index: 1;
+}
+
+.mixtape-sign-chain.is-left {
+  left: 24px;
+}
+
+.mixtape-sign-chain.is-right {
+  right: 24px;
+}
+
+/* cassette-label sign face set in a dark shell frame */
+.mixtape-sign-board {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 13px 26px 10px;
+  border: 3px solid #13191d;
+  border-radius: 3px;
+  color: #151a1d;
+  font-family: 'Anonymous Pro', 'Courier New', monospace;
+  font-size: clamp(13px, 1.15vw, 15px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 252, 236, .5);
+  white-space: nowrap;
+  overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='70'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--tape-accent, #f4eabb) 0 4px, transparent 4px 5px, rgba(19, 25, 29, .55) 5px 6px, transparent 6px),
+    linear-gradient(180deg, transparent calc(100% - 5px), rgba(19, 25, 29, .5) calc(100% - 5px) calc(100% - 4px), transparent calc(100% - 4px)),
+    radial-gradient(circle at 3% 94%, rgba(30, 36, 40, .4) 0, transparent 20%),
+    radial-gradient(circle at 97% 4%, rgba(30, 36, 40, .34) 0, transparent 22%),
+    radial-gradient(circle at 48% 108%, rgba(34, 38, 38, .22) 0, transparent 28%),
+    radial-gradient(ellipse at 50% 22%, rgba(255, 253, 242, .6), transparent 64%),
+    linear-gradient(180deg, #f6edc9 0%, #efe2b4 56%, #e0cf9c 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal, normal, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 238, .55),
+    inset 0 0 16px rgba(34, 30, 16, .32),
+    0 9px 16px rgba(0, 0, 0, .36);
+  transform-origin: 50% 0;
+  transform: rotate(var(--sign-angle, -1.4deg));
+  animation: signSway var(--sway-dur, 6.6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+
+/* scratches, chips and scuffs on the label face */
+.mixtape-sign-wear {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 1px;
+  pointer-events: none;
+  transform: translate(var(--wear-x, -6px), var(--wear-y, 1px)) scale(var(--wear-scale, 1));
+  opacity: var(--wear-opacity, .9);
+  background:
+    linear-gradient(106deg, transparent 3%, rgba(255, 252, 238, .36) 3.2%, transparent 3.45%),
+    linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, .18) 22.4%, rgba(255, 255, 255, .18) 27%, transparent 27.4%),
+    linear-gradient(106deg, transparent 14%, rgba(24, 29, 33, .32) 14.2%, rgba(24, 29, 33, .32) 14.75%, transparent 14.95%),
+    linear-gradient(106deg, transparent 14.9%, rgba(255, 252, 238, .44) 15.05%, transparent 15.3%),
+    linear-gradient(97deg, transparent 47%, rgba(24, 29, 33, .24) 47.15%, transparent 47.5%),
+    linear-gradient(148deg, transparent 63%, rgba(255, 252, 238, .36) 63.2%, transparent 63.55%),
+    linear-gradient(128deg, transparent 78%, rgba(20, 25, 29, .28) 78.2%, rgba(20, 25, 29, .28) 78.85%, transparent 79.05%),
+    linear-gradient(101deg, transparent 32%, rgba(255, 252, 238, .28) 32.15%, transparent 32.4%),
+    linear-gradient(163deg, transparent 88%, rgba(24, 29, 33, .26) 88.2%, transparent 88.5%),
+    radial-gradient(circle at 16% 72%, rgba(28, 32, 34, .36) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 84% 28%, rgba(32, 30, 28, .28) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 68% 82%, rgba(28, 32, 34, .28) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 96% 88%, rgba(24, 29, 33, .42) 0 2.2px, transparent 3.1px),
+    radial-gradient(circle at 4% 14%, rgba(24, 29, 33, .38) 0 1.9px, transparent 2.8px);
+  background-repeat: no-repeat;
+}
+
+/* screw heads at each end of the board */
+.mixtape-sign-board::before,
+.mixtape-sign-board::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle at 35% 30%, #b8c2c4 0%, #5b666c 55%, #1a2024 100%);
+  box-shadow: 0 1px 0 rgba(255, 248, 224, .4);
+}
+
+.mixtape-sign-board::before {
+  left: 9px;
+}
+
+.mixtape-sign-board::after {
+  right: 9px;
+}
+
+/* every sign hangs at its own angle and wears its own way */
+.mixtape:nth-child(1) .mixtape-sign-board {
+  --sign-angle: -1.9deg;
+  --sign-sway: .55deg;
+  --wear-x: -6px;
+  --wear-y: 1px;
+  --wear-scale: 1.04;
+  --wear-opacity: .95;
+  --sway-dur: 6.4s;
+  --sway-delay: -.4s;
+}
+
+.mixtape:nth-child(2) .mixtape-sign-board {
+  --sign-angle: 1.25deg;
+  --sign-sway: .5deg;
+  --wear-x: 9px;
+  --wear-y: -2px;
+  --wear-scale: .92;
+  --wear-opacity: .82;
+  --sway-dur: 7.2s;
+  --sway-delay: -2.2s;
+}
+
+.mixtape:nth-child(3) .mixtape-sign-board {
+  --sign-angle: -.7deg;
+  --sign-sway: .45deg;
+  --wear-x: 3px;
+  --wear-y: 3px;
+  --wear-scale: 1.16;
+  --wear-opacity: 1;
+  --sway-dur: 6.8s;
+  --sway-delay: -1.1s;
+}
+
+.mixtape:nth-child(4) .mixtape-sign-board {
+  --sign-angle: 1.8deg;
+  --sign-sway: .6deg;
+  --wear-x: -11px;
+  --wear-y: -1px;
+  --wear-scale: .88;
+  --wear-opacity: .86;
+  --sway-dur: 7.6s;
+  --sway-delay: -3.4s;
+}
+
+@keyframes signSway {
+  from {
+    transform: rotate(calc(var(--sign-angle, -1.4deg) - var(--sign-sway, .5deg)));
+  }
+  to {
+    transform: rotate(calc(var(--sign-angle, -1.4deg) + var(--sign-sway, .5deg)));
+  }
+}
+
+.mixtape-tracks {
+  --cassette-max: 268px;
+  --track-gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(var(--tape-cols, 4), minmax(0, var(--cassette-max)));
+  justify-content: center;
+  gap: 30px var(--track-gap);
+  width: 100%;
+  max-width: calc(var(--tape-cols, 4) * var(--cassette-max) + (var(--tape-cols, 4) - 1) * var(--track-gap));
+  margin: 26px auto 0;
+}
+
+/* a skill cassette as a link */
+
+.skill-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  transition: transform 160ms ease;
+}
+
+a.skill-card:hover {
+  z-index: 20;
+  transform: translateY(-3px);
+}
+
+a.skill-card:active {
+  transform: translateY(-1px);
+}
+
+a.skill-card:focus-visible {
+  z-index: 20;
+  outline: 2px solid rgba(255, 213, 130, .9);
+  outline-offset: 6px;
+}
+
+.skill-card.is-unlinked .cassette-box {
+  opacity: .78;
+  filter: saturate(.78);
+}
+
+/* ---------- responsive mixtapes ---------- */
+
+@media (max-width: 1120px) {
+  .mixtape-tracks {
+    grid-template-columns: repeat(2, minmax(0, var(--cassette-max)));
+    max-width: calc(2 * var(--cassette-max) + var(--track-gap));
+  }
+
+  /* an odd last cassette sits centered on its own row */
+  .mixtape-tracks > .skill-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - var(--track-gap)) / 2);
+    max-width: var(--cassette-max);
+  }
+}
+
+@media (max-width: 560px) {
+  .mixtapes {
+    gap: 34px;
+  }
+
+  .mixtape-head {
+    padding: 0 0 10px;
+  }
+
+  .mixtape-tracks {
+    grid-template-columns: minmax(0, var(--cassette-max));
+    max-width: var(--cassette-max);
+    gap: 26px;
+    margin-top: 20px;
+  }
+
+  .mixtape-tracks > .skill-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mixtape-sign-board {
+    animation: none;
+  }
+
+  .skill-card {
+    transition: none;
+  }
+
+  a.skill-card:hover {
+    transform: none;
+  }
 }

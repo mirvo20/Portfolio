@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import App from './App.jsx';
 import './styles.css';
 import './cassettes.css';
+import './records.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
