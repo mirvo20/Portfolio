@@ -2,9 +2,9 @@ import { Link, useLocation } from 'react-router-dom';
 
 const links = [
   { id: 'btn1', to: '/', label: 'Home' },
-  { id: 'btn2', to: '/contact', label: 'Contact' },
-  { id: 'btn3', to: '/skills', label: 'Skills' },
-  { id: 'btn4', to: '/projects', label: 'Projects' },
+  { id: 'btn2', to: '/skills', label: 'Skills' },
+  { id: 'btn3', to: '/projects', label: 'Projects' },
+  { id: 'btn4', to: '/contact', label: 'Contact' },
 ];
 
 export default function Header() {

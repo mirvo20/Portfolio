@@ -16,6 +16,9 @@ export default function Cassette({ skill }) {
   const boxRef = useRef(null);
   const [svg, setSvg] = useState('');
   const cassetteNumber = skill.cassette.match(/cassette(\d+)\.svg$/)?.[1];
+  const artClass = ['HTML', 'CSS3'].includes(skill.name)
+    ? ` cassette-art--${skill.name.toLowerCase()}`
+    : '';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +81,7 @@ export default function Cassette({ skill }) {
   return (
     <div className={`cassette-box${cassetteNumber ? ` cassette-${cassetteNumber}` : ''}`} ref={boxRef}>
       {svg && <div dangerouslySetInnerHTML={{ __html: svg }} />}
-      <div className="cassette-art">
+      <div className={`cassette-art${artClass}`}>
         <CassetteArt src={skill.art} />
       </div>
       <div className="cassette-name">{skill.name}</div>

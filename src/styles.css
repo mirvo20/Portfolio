@@ -240,13 +240,12 @@ body{
   position: absolute;
   left: clamp(20px, 3.6vw, 72px);
   top: 50%;
-  width: clamp(170px, 20vw, 300px);
+  width: clamp(183.6px, 21.6vw, 324px);
   aspect-ratio: 2 / 3;
   transform: translateY(-50%);
   z-index: 1;
   pointer-events: none;
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 45%, rgba(244, 234, 187, .07), transparent 62%);
 }
 
 .dust-photo {
@@ -256,14 +255,15 @@ body{
   object-fit: cover;
   border-radius: 16px;
   opacity: 0;
-  box-shadow: 0 22px 46px rgba(0, 0, 0, .32);
-  transition: none;
+  box-shadow: none;
+  transition: box-shadow 360ms ease;
   user-select: none;
   -webkit-user-drag: none;
 }
 
 .dust-portrait.is-revealed .dust-photo {
   opacity: 1;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, .32);
 }
 
 .dust-canvas {
@@ -583,15 +583,16 @@ body{
   }
 
   .home-container {
+    justify-content: flex-start;
     gap: 16px;
-    padding: 76px 16px 28px;
+    padding: 166px 16px 28px;
   }
 
   .dust-portrait {
     position: relative;
     left: auto;
     top: auto;
-    width: clamp(120px, 32vw, 150px);
+    width: clamp(129.6px, 34.56vw, 162px);
     transform: none;
   }
 
@@ -624,6 +625,10 @@ body{
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dust-photo {
+    transition: none;
+  }
+
   #player,
   #player.is-visible {
     transition: none;

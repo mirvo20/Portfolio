@@ -72,6 +72,25 @@ function readableColor(rawColor) {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+function makeRoundedRectPath(rect, radius) {
+  const path = new Path2D();
+  const { left, top, right, bottom } = rect;
+  const corner = Math.min(radius, rect.width / 2, rect.height / 2);
+
+  path.moveTo(left + corner, top);
+  path.lineTo(right - corner, top);
+  path.arcTo(right, top, right, top + corner, corner);
+  path.lineTo(right, bottom - corner);
+  path.arcTo(right, bottom, right - corner, bottom, corner);
+  path.lineTo(left + corner, bottom);
+  path.arcTo(left, bottom, left, bottom - corner, corner);
+  path.lineTo(left, top + corner);
+  path.arcTo(left, top, left + corner, top, corner);
+  path.closePath();
+
+  return path;
+}
+
 function getElementColor(element) {
   if (element instanceof SVGElement) {
     const fills = [];
@@ -269,6 +288,8 @@ export default function DustPortrait({ onComplete }) {
     let disposed = false;
     let image = null;
     let imageDrawRect = null;
+    let portraitRect = null;
+    let portraitClip = null;
     let particles = [];
     let animationFrame = 0;
     let resizeFrame = 0;
@@ -337,6 +358,19 @@ export default function DustPortrait({ onComplete }) {
         eased * eased * particle.targetY +
         wobbleY;
 
+      const halfSize = size / 2;
+      const touchesPortrait =
+        portraitRect &&
+        x + halfSize >= portraitRect.left &&
+        x - halfSize <= portraitRect.right &&
+        y + halfSize >= portraitRect.top &&
+        y - halfSize <= portraitRect.bottom;
+
+      if (touchesPortrait) {
+        context.save();
+        context.clip(portraitClip);
+      }
+
       context.fillStyle = fill;
 
       // Crisp stepped trail behind the pixel.
@@ -377,10 +411,12 @@ export default function DustPortrait({ onComplete }) {
         const glint = Math.max(1, Math.round(size * 0.28));
         context.fillRect(Math.round(x - glint / 2), Math.round(y - glint / 2), glint, glint);
       }
+
+      if (touchesPortrait) context.restore();
     };
 
     const drawMosaic = (elapsed) => {
-      if (!image || !imageDrawRect) return;
+      if (!image || !imageDrawRect || !portraitClip) return;
 
       // Reveal the real, full-resolution photo through the landed tile windows.
       const tileClip = new Path2D();
@@ -425,11 +461,11 @@ export default function DustPortrait({ onComplete }) {
       if (!hasTiles) return;
 
       context.save();
+      context.clip(portraitClip);
       context.clip(tileClip);
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       context.drawImage(image, imageDrawRect.x, imageDrawRect.y, imageDrawRect.width, imageDrawRect.height);
-      context.restore();
 
       // Gentle warm flash inside each newly landed tile.
       for (const particle of particles) {
@@ -446,6 +482,7 @@ export default function DustPortrait({ onComplete }) {
         context.fillStyle = '#FFF4D6';
         context.fillRect(particle.tileLeft, particle.tileTop, width, height);
       }
+      context.restore();
       context.globalAlpha = 1;
     };
 
@@ -509,6 +546,9 @@ export default function DustPortrait({ onComplete }) {
 
       const rect = anchor.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      portraitRect = rect;
+      const cornerRadius = Number.parseFloat(getComputedStyle(anchor).borderTopLeftRadius);
+      portraitClip = makeRoundedRectPath(rect, cornerRadius);
 
       if (reducedMotion) {
         finished = true;
