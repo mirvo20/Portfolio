@@ -141,64 +141,51 @@
   border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
-/* vintage shop sign hanging from an iron bracket on the left edge */
+/* centered sign hanger */
 
 .mixtape-sign {
   position: relative;
   display: inline-flex;
   margin: 0;
-  padding-top: 28px;
   color: #FFF4D2;
   line-height: 1.2;
   letter-spacing: .02em;
 }
 
-.mixtape-sign-arm {
-  position: absolute;
-  top: 3px;
-  left: -5px;
-  right: -6px;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #707a81 0%, #39434a 45%, #141a1e 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(226, 236, 240, .26),
-    0 2px 4px rgba(0, 0, 0, .4);
-  z-index: 3;
+.mixtape-sign-hanger {
+  display: inline-flex;
+  transform: rotate(var(--sign-angle, 0deg));
+  transform-origin: 50% 0;
 }
 
-/* wall plate bolted to the left edge */
-.mixtape-sign-arm::before {
+.mixtape-sign-sway {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: signSway var(--sway-dur, 9.4s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+
+.mixtape-sign-string {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 25px;
+  background: #92958f;
+  box-shadow: 1px 0 1px rgba(0, 0, 0, .45);
+}
+
+.mixtape-sign-string::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: -8px;
-  width: 9px;
-  height: 24px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #667077 0%, #333c42 52%, #11161a 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(226, 236, 240, .28),
-    inset 0 -1px 0 rgba(0, 0, 0, .55),
-    0 2px 5px rgba(0, 0, 0, .44);
-}
-
-.mixtape-sign-chain {
-  position: absolute;
-  top: 6px;
+  top: -2px;
+  left: 50%;
   width: 5px;
-  height: 29px;
-  background: repeating-linear-gradient(180deg, #c3ccc7 0 1px, #748086 1px 3px, #1b2227 3px 4px, transparent 4px 6px);
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, .55));
-  z-index: 1;
-}
-
-.mixtape-sign-chain.is-left {
-  left: 24px;
-}
-
-.mixtape-sign-chain.is-right {
-  right: 24px;
+  height: 5px;
+  border: 1px solid #252b2e;
+  border-radius: 50%;
+  background: #c3c4ba;
+  transform: translateX(-50%);
 }
 
 /* cassette-label sign face set in a dark shell frame */
@@ -233,9 +220,6 @@
     inset 0 0 0 1px rgba(255, 252, 238, .55),
     inset 0 0 16px rgba(34, 30, 16, .32),
     0 9px 16px rgba(0, 0, 0, .36);
-  transform-origin: 50% 0;
-  transform: rotate(var(--sign-angle, -1.4deg));
-  animation: signSway var(--sway-dur, 6.6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
 }
 
 /* scratches, chips and scuffs on the label face */
@@ -289,57 +273,65 @@
   right: 9px;
 }
 
-/* every sign hangs at its own angle and wears its own way */
+/* Give each sign a stable, distinct tilt and its own wear. */
 .mixtape:nth-child(1) .mixtape-sign-board {
-  --sign-angle: -1.9deg;
-  --sign-sway: .55deg;
   --wear-x: -6px;
   --wear-y: 1px;
   --wear-scale: 1.04;
   --wear-opacity: .95;
-  --sway-dur: 6.4s;
+}
+
+.mixtape:nth-child(1) .mixtape-sign-hanger {
+  --sign-angle: -1.6deg;
+  --sway-dur: 9.1s;
   --sway-delay: -.4s;
 }
 
 .mixtape:nth-child(2) .mixtape-sign-board {
-  --sign-angle: 1.25deg;
-  --sign-sway: .5deg;
   --wear-x: 9px;
   --wear-y: -2px;
   --wear-scale: .92;
   --wear-opacity: .82;
-  --sway-dur: 7.2s;
+}
+
+.mixtape:nth-child(2) .mixtape-sign-hanger {
+  --sign-angle: 1.2deg;
+  --sway-dur: 9.8s;
   --sway-delay: -2.2s;
 }
 
 .mixtape:nth-child(3) .mixtape-sign-board {
-  --sign-angle: -.7deg;
-  --sign-sway: .45deg;
   --wear-x: 3px;
   --wear-y: 3px;
   --wear-scale: 1.16;
   --wear-opacity: 1;
-  --sway-dur: 6.8s;
+}
+
+.mixtape:nth-child(3) .mixtape-sign-hanger {
+  --sign-angle: -.8deg;
+  --sway-dur: 9.4s;
   --sway-delay: -1.1s;
 }
 
 .mixtape:nth-child(4) .mixtape-sign-board {
-  --sign-angle: 1.8deg;
-  --sign-sway: .6deg;
   --wear-x: -11px;
   --wear-y: -1px;
   --wear-scale: .88;
   --wear-opacity: .86;
-  --sway-dur: 7.6s;
+}
+
+.mixtape:nth-child(4) .mixtape-sign-hanger {
+  --sign-angle: 1.7deg;
+  --sway-dur: 10.2s;
   --sway-delay: -3.4s;
 }
 
 @keyframes signSway {
   from {
-    transform: rotate(calc(var(--sign-angle, -1.4deg) - var(--sign-sway, .5deg)));
+    transform: rotate(-.22deg);
   }
   to {
-    transform: rotate(calc(var(--sign-angle, -1.4deg) + var(--sign-sway, .5deg)));
+    transform: rotate(.22deg);
   }
 }
 
@@ -433,7 +425,7 @@ a.skill-card:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mixtape-sign-board {
+  .mixtape-sign-sway {
     animation: none;
   }
 

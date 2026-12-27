@@ -48,12 +48,14 @@ export default function Skills() {
             >
               <header className="mixtape-head">
                 <h2 id={`tape-${tape.id}-title`} className="mixtape-sign">
-                  <span className="mixtape-sign-arm" aria-hidden="true" />
-                  <span className="mixtape-sign-chain is-left" aria-hidden="true" />
-                  <span className="mixtape-sign-chain is-right" aria-hidden="true" />
-                  <span className="mixtape-sign-board">
-                    <span className="mixtape-sign-wear" aria-hidden="true" />
-                    {tape.title}
+                  <span className="mixtape-sign-hanger">
+                    <span className="mixtape-sign-sway">
+                      <span className="mixtape-sign-string" aria-hidden="true" />
+                      <span className="mixtape-sign-board">
+                        <span className="mixtape-sign-wear" aria-hidden="true" />
+                        {tape.title}
+                      </span>
+                    </span>
                   </span>
                 </h2>
               </header>

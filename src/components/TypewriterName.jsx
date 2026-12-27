@@ -313,10 +313,11 @@ function setupTypewriter(box) {
   };
 }
 
-export default function TypewriterName({ active = false }) {
+export default function TypewriterName({ active = false, onIntroComplete }) {
   const stageRef = useRef(null);
   const playerRef = useRef(null);
   const canvasRef = useRef(null);
+  const onIntroCompleteRef = useRef(onIntroComplete);
   const [typewriterSvg, setTypewriterSvg] = useState('');
   const [playerSvg, setPlayerSvg] = useState('');
   const [typed, setTyped] = useState('');
@@ -325,6 +326,10 @@ export default function TypewriterName({ active = false }) {
   const [typewriterGone, setTypewriterGone] = useState(false);
   const [playerVisible, setPlayerVisible] = useState(false);
   const [playerPlaying, setPlayerPlaying] = useState(false);
+
+  useEffect(() => {
+    onIntroCompleteRef.current = onIntroComplete;
+  }, [onIntroComplete]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -363,6 +368,7 @@ export default function TypewriterName({ active = false }) {
         setTypewriterGone(true);
         setPlayerVisible(true);
         setPlayerPlaying(true);
+        onIntroCompleteRef.current?.();
       }, REDUCED_MOTION_HOLD);
       return () => clearTimeout(timer);
     }
@@ -392,6 +398,7 @@ export default function TypewriterName({ active = false }) {
       setTypewriterGone(true);
       setPlayerVisible(true);
       setPlayerPlaying(true);
+      later(() => onIntroCompleteRef.current?.(), 420);
     };
 
     const startMorph = () => {
@@ -430,6 +437,7 @@ export default function TypewriterName({ active = false }) {
           if (morphRun !== run) return;
           morphRun = null;
           if (!completed && !run.aborted) revealPlayerDirectly();
+          else if (completed) onIntroCompleteRef.current?.();
         })
         .catch((error) => {
           console.error(error);

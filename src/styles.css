@@ -293,10 +293,35 @@ body{
   box-sizing: border-box;
 }
 
+.home-draw-line {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-draw-line.is-active {
+  opacity: 1;
+}
+
+.home-draw-line path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: .46;
+  vector-effect: non-scaling-stroke;
+}
+
 .hero {
   --hero-gap: clamp(14px, 2.2vh, 26px);
   --player-size: clamp(230px, 27vw, 370px);
-  --player-visual-gap: 28px;
   position: relative;
   z-index: 2;
   display: flex;
@@ -356,13 +381,12 @@ body{
 
 /* gramophone: hidden until the typewriter morphs into it */
 #player {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--player-visual-gap) - var(--hero-gap) - var(--player-size) * 0.125);
+  position: fixed;
+  right: clamp(12px, 3vw, 40px);
+  bottom: clamp(12px, 3vh, 32px);
   z-index: 2;
   width: var(--player-size);
   aspect-ratio: 1;
-  transform: translateX(-50%);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -573,8 +597,17 @@ body{
 
   .hero {
     --hero-gap: 12px;
-    --player-size: clamp(210px, 58vw, 280px);
-    --player-visual-gap: 24px;
+    --player-size: clamp(170px, 58vw, 240px);
+  }
+
+  #player {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  #player svg {
+    transform: rotate(-3deg);
+    transform-origin: 50% 50%;
   }
 
   .hero-scene {
