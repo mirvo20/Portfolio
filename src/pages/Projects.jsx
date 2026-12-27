@@ -1,38 +1,92 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import vinylArt from '../assets/vinyl-record.svg';
 import records from '../data/records.json';
-import Hologram from '../components/Hologram.jsx';
 import TurntableArt from '../components/TurntableArt.jsx';
-import { runPixelFlight } from '../lib/pixelFlight.js';
+import { runPixelFlight, runPixelReturn } from '../lib/pixelFlight.js';
 import {
   MIXTAPES,
   getRecordNumber,
   getSkill,
   getTape,
-  getTapeForRecord,
 } from '../lib/records.js';
+import { getDoodleIndex, getWallDoodleMarkup } from '../lib/recordDoodles.js';
 
-const DEFAULT_ACCENT = '#d8cfae';
-const HOLO_DELAY_MS = 260;
+const DEFAULT_ACCENT = '#f3eddf';
 const SPIN_ANIMS = ['tt-anim-marks', 'tt-anim-label', 'tt-anim-arm-skew', 'tt-anim-arm-rot'];
+const githubStatsCache = new Map();
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function getAccent(record) {
-  return getTapeForRecord(record)?.accent ?? DEFAULT_ACCENT;
+function getGithubRepo(record) {
+  if (record.repo) return { owner: 'Mirvo19', name: record.repo };
+  if (record.id === 'portfolio') return { owner: 'mirvo20', name: 'Portfolio' };
+  return null;
+}
+
+function getGithubUrl(record) {
+  const repo = getGithubRepo(record);
+  return repo ? `https://github.com/${repo.owner}/${repo.name}` : null;
+}
+
+function getGithubStats(record) {
+  const repo = getGithubRepo(record);
+  if (!repo) return Promise.reject(new Error('This project has no GitHub repository.'));
+
+  const key = `${repo.owner}/${repo.name}`;
+  if (githubStatsCache.has(key)) return githubStatsCache.get(key);
+
+  const baseUrl = `https://api.github.com/repos/${key}`;
+  const request = Promise.all([
+    fetch(`${baseUrl}/commits?per_page=1`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    }).then((response) => {
+      if (!response.ok) throw new Error(`GitHub commits request failed: ${response.status}`);
+      return response.json();
+    }),
+    fetch(`${baseUrl}/languages`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    }).then((response) => {
+      if (!response.ok) throw new Error(`GitHub languages request failed: ${response.status}`);
+      return response.json();
+    }),
+  ]).then(([commits, languages]) => {
+    const commit = commits[0];
+    if (!commit?.sha) throw new Error('GitHub returned no latest commit.');
+
+    const mainLanguage = Object.entries(languages).reduce(
+      (largest, language) => (language[1] > largest[1] ? language : largest),
+      ['', 0],
+    )[0];
+
+    return {
+      hash: commit.sha,
+      date: commit.commit?.committer?.date ?? commit.commit?.author?.date ?? null,
+      language: mainLanguage || null,
+    };
+  });
+
+  githubStatsCache.set(key, request);
+  request.catch(() => {
+    if (githubStatsCache.get(key) === request) githubStatsCache.delete(key);
+  });
+  return request;
+}
+
+function formatCommitDate(date) {
+  if (!date) return 'Unavailable';
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(parsed);
 }
 
 function getRecordNumberLabel(record) {
   return String(getRecordNumber(record.id) ?? records.indexOf(record) + 1).padStart(2, '0');
-}
-
-function getWallTilt(id) {
-  let hash = 0;
-  for (let index = 0; index < id.length; index += 1) {
-    hash = (hash * 31 + id.charCodeAt(index)) % 997;
-  }
-  return ((hash % 41) - 20) / 19;
 }
 
 function getTitleScale(title) {
@@ -44,18 +98,22 @@ function getTitleScale(title) {
 }
 
 function WallRecord({ record, number, total, state, target, onPlay }) {
-  const accent = getAccent(record);
+  const accent = DEFAULT_ACCENT;
+  const doodleIndex = getDoodleIndex(record.id, getRecordNumber);
   const isFlying = state === 'flying';
-  const isLifted = state === 'lifted';
+  const isLifted = state === 'lifted' || state === 'returning';
+  const isReturning = state === 'returning';
 
   let label = `Play record ${number} of ${total}: ${record.title}.`;
   if (isFlying) label = `Sending ${record.title} to the turntable.`;
-  else if (isLifted) label = `${record.title}, now playing. Open its liner notes.`;
+  else if (isReturning) label = `Returning ${record.title} to its place.`;
+  else if (isLifted) label = `${record.title}, on the turntable.`;
 
   const classes = [
     'wall-record',
     isFlying ? 'is-flying' : '',
     isLifted ? 'is-lifted' : '',
+    isReturning ? 'is-returning' : '',
     target ? 'is-target' : '',
   ].filter(Boolean).join(' ');
 
@@ -65,7 +123,6 @@ function WallRecord({ record, number, total, state, target, onPlay }) {
       className={classes}
       style={{
         '--record-accent': accent,
-        '--wall-tilt': `${getWallTilt(record.id).toFixed(2)}deg`,
         '--wall-title-scale': getTitleScale(record.title),
       }}
       data-record-id={record.id}
@@ -74,14 +131,25 @@ function WallRecord({ record, number, total, state, target, onPlay }) {
     >
       <span className="wall-hang" aria-hidden="true">
         <svg className="wall-wire" viewBox="0 0 100 24" preserveAspectRatio="none" focusable="false">
-          <path d="M50 3 L6 24 M50 3 L94 24" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path d="M50 3 L50 24" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         </svg>
         <span className="wall-nail" />
       </span>
 
       <span className="wall-piece" aria-hidden="true">
         <span className="wall-sleeve">
-          <img className="wall-art" src={vinylArt} alt="" width="1000" height="700" draggable="false" />
+          <span className="wall-art-wrap">
+            <img className="wall-art" src={vinylArt} alt="" width="1000" height="700" draggable="false" />
+            <span className="wall-vinyl">
+              <svg
+                className="wall-vinyl-doodles"
+                viewBox="40.5 22.5 55 55"
+                preserveAspectRatio="none"
+                focusable="false"
+                dangerouslySetInnerHTML={{ __html: getWallDoodleMarkup(doodleIndex) }}
+              />
+            </span>
+          </span>
           <span className="wall-plate">
             <span className="wall-plate-title">{record.title}</span>
           </span>
@@ -89,66 +157,11 @@ function WallRecord({ record, number, total, state, target, onPlay }) {
       </span>
 
       <span className="wall-ghost" aria-hidden="true">
+        <span className="wall-ghost-cover" />
         <span className="wall-ghost-disc" />
-        <span className="wall-ghost-title">{isFlying ? 'In flight' : 'On the turntable'}</span>
-        <span className="wall-ghost-hint">
-          {isFlying ? 'Sending to the platter…' : 'Open liner notes'}
-        </span>
+        <span className="wall-ghost-plate" />
       </span>
     </button>
-  );
-}
-
-function RecordRow({ record, number, total, playing, target, onPlay }) {
-  const accent = getAccent(record);
-  const isPlaying = playing;
-
-  return (
-    <li
-      className={`record-row${isPlaying ? ' is-playing' : ''}${target ? ' is-target' : ''}`}
-      style={{ '--record-accent': accent }}
-    >
-      <button
-        type="button"
-        className="record-row-play"
-        onClick={() => onPlay(record)}
-        aria-label={isPlaying
-          ? `${record.title}, now playing. Open its liner notes.`
-          : `Play record ${number} of ${total}: ${record.title}.`}
-      >
-        <span className="record-row-dot" aria-hidden="true" />
-        <span className="record-row-num" aria-hidden="true">{number}</span>
-        <span className="record-row-title">{record.title}</span>
-        <span className="record-row-state" aria-hidden="true">{isPlaying ? 'Spinning' : record.year}</span>
-      </button>
-
-      <span className="record-row-links">
-        {record.repo ? (
-          <a
-            className="record-row-link"
-            href={`https://github.com/Mirvo19/${record.repo}`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${record.title} on GitHub (opens in a new tab)`}
-          >
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
-        ) : (
-          <span className="record-row-current">This site</span>
-        )}
-        {record.liveUrl && (
-          <a
-            className="record-row-link record-row-link-live"
-            href={record.liveUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${record.title}: ${record.liveLabel ?? 'live site'} (opens in a new tab)`}
-          >
-            {record.liveLabel ?? 'Live'} <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </span>
-    </li>
   );
 }
 
@@ -171,18 +184,15 @@ export default function Projects() {
 
   const [playingId, setPlayingId] = useState(null);
   const [flyingId, setFlyingId] = useState(null);
-  const [holoOpen, setHoloOpen] = useState(false);
-  const [listView, setListView] = useState(false);
+  const [returningId, setReturningId] = useState(null);
+  const [statsState, setStatsState] = useState({ recordId: null, status: 'idle' });
 
   const stationRef = useRef(null);
-  const stationButtonRef = useRef(null);
   const turntableRef = useRef(null);
   const wallRef = useRef(null);
   const flightRef = useRef(null);
-  const holoTimerRef = useRef(0);
   const seqRef = useRef(0);
-  const pendingListPlayRef = useRef(null);
-  const spinStartedRef = useRef(false);
+  const spinStartedRef = useRef(null);
 
   const playingRecord = useMemo(
     () => records.find((record) => record.id === playingId) ?? null,
@@ -192,21 +202,40 @@ export default function Projects() {
     () => records.find((record) => record.id === flyingId) ?? null,
     [flyingId],
   );
+  const returningRecord = useMemo(
+    () => records.find((record) => record.id === returningId) ?? null,
+    [returningId],
+  );
 
-  const playingAccent = playingRecord ? getAccent(playingRecord) : undefined;
+  const playingAccent = playingRecord ? DEFAULT_ACCENT : undefined;
+  const displayRecord = returningRecord ?? flyingRecord ?? playingRecord;
+  const githubUrl = displayRecord ? getGithubUrl(displayRecord) : null;
 
-  const closeHologram = useCallback(() => setHoloOpen(false), []);
-
-  const clearHoloTimer = () => {
-    if (holoTimerRef.current) {
-      window.clearTimeout(holoTimerRef.current);
-      holoTimerRef.current = 0;
+  useEffect(() => {
+    let active = true;
+    if (!displayRecord) {
+      setStatsState({ recordId: null, status: 'idle' });
+      return () => {
+        active = false;
+      };
     }
-  };
+
+    setStatsState({ recordId: displayRecord.id, status: 'loading' });
+    getGithubStats(displayRecord)
+      .then((stats) => {
+        if (active) setStatsState({ recordId: displayRecord.id, status: 'ready', stats });
+      })
+      .catch(() => {
+        if (active) setStatsState({ recordId: displayRecord.id, status: 'error' });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [displayRecord?.id]);
 
   const cancelFlight = () => {
     seqRef.current += 1;
-    clearHoloTimer();
     const flight = flightRef.current;
     flightRef.current = null;
     flight?.controller.abort();
@@ -215,19 +244,18 @@ export default function Projects() {
   // Abort any in-flight pixels when the page unmounts.
   useEffect(() => () => {
     seqRef.current += 1;
-    if (holoTimerRef.current) window.clearTimeout(holoTimerRef.current);
     flightRef.current?.controller.abort();
     flightRef.current = null;
     document.querySelectorAll('.pixel-flight-canvas').forEach((canvas) => canvas.remove());
   }, []);
 
-  // Start the turntable's SMIL spin + tonearm drop once, when the first record lands.
+  // Start the turntable animations for each record that lands.
   useEffect(() => {
-    if (!playingId || spinStartedRef.current) return;
+    if (!playingId || spinStartedRef.current === playingId) return;
     if (prefersReducedMotion()) return;
     const root = turntableRef.current;
     if (!root) return;
-    spinStartedRef.current = true;
+    spinStartedRef.current = playingId;
     SPIN_ANIMS.forEach((id) => {
       const node = root.querySelector(`#${id}`);
       try {
@@ -242,8 +270,7 @@ export default function Projects() {
   useEffect(() => {
     cancelFlight();
     setFlyingId(null);
-    setHoloOpen(false);
-    setListView(false);
+    setReturningId(null);
 
     const reduceMotion = prefersReducedMotion();
     const frame = requestAnimationFrame(() => {
@@ -257,24 +284,6 @@ export default function Projects() {
 
     return () => cancelAnimationFrame(frame);
   }, [filtered, targetId, search, hash]);
-
-  // A record picked from the list view hops back to the wall and lifts off from its card.
-  useEffect(() => {
-    if (listView) return undefined;
-    const pendingId = pendingListPlayRef.current;
-    if (!pendingId) return undefined;
-
-    const frame = requestAnimationFrame(() => {
-      if (pendingListPlayRef.current !== pendingId) return;
-      pendingListPlayRef.current = null;
-      const record = records.find((item) => item.id === pendingId);
-      const card = wallRef.current?.querySelector(`[data-record-id="${pendingId}"]`);
-      if (record && card) handleWallClick(record, card);
-    });
-
-    return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listView, filtered]);
 
   const ensureStationVisible = () => {
     const recordEl = turntableRef.current?.querySelector('#tt-record');
@@ -319,9 +328,19 @@ export default function Projects() {
     };
   };
 
-  const startPlaying = (record) => {
-    setPlayingId(record.id);
-    setHoloOpen(true);
+  const measureReturnTarget = (recordId) => {
+    const disc = wallRef.current?.querySelector(
+      `[data-record-id="${recordId}"] .wall-ghost-disc`,
+    );
+    if (!disc) return null;
+    const rect = disc.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) return null;
+    return {
+      cx: rect.left + rect.width / 2,
+      cy: rect.top + rect.height / 2,
+      rx: (rect.width / 2) * 0.93,
+      ry: (rect.height / 2) * 0.93,
+    };
   };
 
   const handleWallClick = async (record, sourceEl) => {
@@ -334,14 +353,12 @@ export default function Projects() {
     // Any other click while pixels are in the air cancels that flight.
     cancelFlight();
     setFlyingId(null);
+    setReturningId(null);
 
-    if (playingId === record.id) {
-      setHoloOpen(true);
-      return;
-    }
+    if (playingId === record.id) return;
 
     if (prefersReducedMotion()) {
-      startPlaying(record);
+      setPlayingId(record.id);
       requestAnimationFrame(() => {
         stationRef.current?.scrollIntoView({ block: 'center', behavior: 'auto' });
       });
@@ -351,12 +368,27 @@ export default function Projects() {
     const seq = ++seqRef.current;
     const controller = new AbortController();
     flightRef.current = { controller, recordId: record.id };
+
+    if (playingRecord) {
+      setReturningId(playingRecord.id);
+      await runPixelReturn({
+        doodleIndex: getDoodleIndex(playingRecord.id, getRecordNumber),
+        signal: controller.signal,
+        getSource: measureRecordTarget,
+        getTarget: () => measureReturnTarget(playingRecord.id),
+      });
+      if (seqRef.current !== seq) return;
+      setReturningId(null);
+      setPlayingId(null);
+    }
+
+    if (seqRef.current !== seq) return;
     setFlyingId(record.id);
 
     const assembled = await runPixelFlight({
       sourceEl,
       title: record.title,
-      accent: getAccent(record),
+      doodleIndex: getDoodleIndex(record.id, getRecordNumber),
       signal: controller.signal,
       ensureVisible: ensureStationVisible,
       getTarget: measureRecordTarget,
@@ -364,11 +396,6 @@ export default function Projects() {
         if (controller.signal.aborted || seqRef.current !== seq) return;
         setFlyingId((current) => (current === record.id ? null : current));
         setPlayingId(record.id);
-        clearHoloTimer();
-        holoTimerRef.current = window.setTimeout(() => {
-          holoTimerRef.current = 0;
-          if (seqRef.current === seq && !controller.signal.aborted) setHoloOpen(true);
-        }, HOLO_DELAY_MS);
       },
     });
 
@@ -379,37 +406,7 @@ export default function Projects() {
       // No canvas available (very old browser, missing snapshot) — still play directly.
       setFlyingId((current) => (current === record.id ? null : current));
       setPlayingId(record.id);
-      setHoloOpen(true);
     }
-  };
-
-  const toggleListView = () => {
-    if (flightRef.current) {
-      cancelFlight();
-      setFlyingId(null);
-    }
-    setListView((current) => !current);
-  };
-
-  const handleListPlay = (record) => {
-    cancelFlight();
-    setFlyingId(null);
-
-    if (playingId === record.id) {
-      setHoloOpen(true);
-      return;
-    }
-
-    if (prefersReducedMotion()) {
-      startPlaying(record);
-      requestAnimationFrame(() => {
-        stationRef.current?.scrollIntoView({ block: 'center', behavior: 'auto' });
-      });
-      return;
-    }
-
-    pendingListPlayRef.current = record.id;
-    setListView(false);
   };
 
   let filterLabel = null;
@@ -441,9 +438,6 @@ export default function Projects() {
     <div className="records-page">
       <div className="hero-text page-head records-head">
         <h1>Projects</h1>
-        <p className="page-lede records-lede">
-          Every project pressed as its own record. Take one off the wall, drop it on the platter and read the liner notes.
-        </p>
       </div>
 
       <div className="records-body">
@@ -479,68 +473,84 @@ export default function Projects() {
               className={`station${playingRecord ? ' has-record' : ''}${flyingRecord && !playingRecord ? ' is-lifting' : ''}`}
               aria-label="Turntable"
               ref={stationRef}
-              style={{ '--station-accent': playingAccent ?? DEFAULT_ACCENT }}
+              style={{ '--station-accent': DEFAULT_ACCENT }}
             >
               <div className="station-inner">
                 <div className="station-deck">
-                  <span className="station-glow" aria-hidden="true" />
                   <TurntableArt
-                    accent={playingAccent}
+                    accent={displayRecord ? DEFAULT_ACCENT : undefined}
+                    doodleIndex={displayRecord ? getDoodleIndex(displayRecord.id, getRecordNumber) : 0}
                     playing={Boolean(playingRecord)}
+                    returning={Boolean(returningRecord)}
                     rootRef={turntableRef}
                   />
                 </div>
 
                 <div className="station-caption">
-                  {playingRecord ? (
-                    <>
-                      <p className="station-kicker">
-                        <span className="station-led" aria-hidden="true" />
-                        <span>Now spinning</span>
-                        <span className="station-kicker-sep" aria-hidden="true">/</span>
-                        <span>Rec {getRecordNumberLabel(playingRecord)} / {records.length}</span>
-                      </p>
-                      <button
-                        type="button"
-                        className="station-now"
-                        ref={stationButtonRef}
-                        onClick={() => setHoloOpen(true)}
-                        aria-label={`Open liner notes for ${playingRecord.title}`}
-                      >
-                        <span className="station-now-title">{playingRecord.title}</span>
-                        <span className="station-now-hint" aria-hidden="true">
-                          Liner notes <span className="station-now-arrow">↗</span>
+                  <div className={`player-display${displayRecord ? ' is-active' : ''}`}>
+                    <div className="player-display-head">
+                      <div className="player-display-copy">
+                        <span className="player-display-status">
+                          <span className={`player-display-led${displayRecord ? ' is-active' : ''}`} aria-hidden="true" />
+                          <span className="player-display-label">
+                            {returningRecord
+                              ? 'RETURNING'
+                              : flyingRecord
+                                ? 'LOADING'
+                                : playingRecord
+                                  ? 'NOW PLAYING'
+                                  : 'READY'}
+                          </span>
                         </span>
-                      </button>
-                      {flyingRecord && flyingRecord.id !== playingRecord.id && (
-                        <p className="station-next">
-                          Up next <span aria-hidden="true">·</span> {flyingRecord.title}
-                        </p>
+                        {displayRecord && (
+                          <span className="player-display-title">{displayRecord.title}</span>
+                        )}
+                      </div>
+                      {displayRecord && githubUrl && (
+                        <a
+                          className="player-display-link"
+                          href={githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${displayRecord.title} on GitHub (opens in a new tab)`}
+                        >
+                          GitHub <span aria-hidden="true">↗</span>
+                        </a>
                       )}
-                    </>
-                  ) : flyingRecord ? (
-                    <>
-                      <p className="station-kicker">
-                        <span className="station-led is-flying" aria-hidden="true" />
-                        <span>Lifting record</span>
-                      </p>
-                      <p className="station-title">{flyingRecord.title}</p>
-                      <p className="station-hint">Reassembling on the platter…</p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="station-kicker">
-                        <span className="station-led" aria-hidden="true" />
-                        <span>Nothing on the platter</span>
-                      </p>
-                      <p className="station-title">
-                        {listView ? 'Pick a record from the list.' : 'Pick a record off the wall.'}
-                      </p>
-                      <p className="station-hint">
-                        It lifts into pixels, lands on the turntable and opens its liner notes.
-                      </p>
-                    </>
-                  )}
+                    </div>
+                    {displayRecord && (
+                      <div className="player-display-data" aria-live="polite">
+                        {statsState.recordId !== displayRecord.id || statsState.status === 'loading' ? (
+                          <p className="player-display-message">Loading project stats…</p>
+                        ) : statsState.status === 'error' ? (
+                          <p className="player-display-message is-error">GitHub stats unavailable.</p>
+                        ) : statsState.status === 'ready' ? (
+                          <dl className="player-display-stats">
+                            <div>
+                              <dt>Last commit</dt>
+                              <dd>
+                                <time dateTime={statsState.stats.date ?? undefined}>
+                                  {formatCommitDate(statsState.stats.date)}
+                                </time>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Hash</dt>
+                              <dd>
+                                <code title={statsState.stats.hash}>
+                                  {statsState.stats.hash.slice(0, 7)}
+                                </code>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Language</dt>
+                              <dd>{statsState.stats.language ?? '—'}</dd>
+                            </div>
+                          </dl>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </aside>
@@ -551,74 +561,38 @@ export default function Projects() {
                   <h2 className="wall-heading" id="wall-heading">On the wall</h2>
                   <p className="wall-bar-count">{wallCount}</p>
                 </div>
-                <button
-                  type="button"
-                  className="records-view-toggle"
-                  aria-pressed={listView}
-                  aria-controls="records-view"
-                  onClick={toggleListView}
-                >
-                  {listView ? 'Back to wall' : 'List view'}
-                </button>
               </div>
 
-              {listView ? (
-                <ol className="records-list" id="records-view">
-                  {filtered.map((record) => (
-                    <RecordRow
+              <div
+                className="wall-grid"
+                id="records-view"
+                ref={wallRef}
+                role="group"
+                aria-label="Project records hanging on the wall"
+              >
+                {filtered.map((record) => {
+                  const flying = flyingId === record.id;
+                  const lifted = playingId === record.id && !flying;
+                  const returning = returningId === record.id;
+                  return (
+                    <WallRecord
                       key={record.id}
                       record={record}
                       number={getRecordNumberLabel(record)}
                       total={records.length}
-                      playing={playingId === record.id}
+                      state={returning ? 'returning' : flying ? 'flying' : lifted ? 'lifted' : 'idle'}
                       target={Boolean(targetId) && targetId === record.id}
-                      onPlay={handleListPlay}
+                      onPlay={handleWallClick}
                     />
-                  ))}
-                </ol>
-              ) : (
-                <div
-                  className="wall-grid"
-                  id="records-view"
-                  ref={wallRef}
-                  role="group"
-                  aria-label="Project records hanging on the wall"
-                >
-                  {filtered.map((record) => {
-                    const flying = flyingId === record.id;
-                    const lifted = playingId === record.id && !flying;
-                    return (
-                      <WallRecord
-                        key={record.id}
-                        record={record}
-                        number={getRecordNumberLabel(record)}
-                        total={records.length}
-                        state={flying ? 'flying' : lifted ? 'lifted' : 'idle'}
-                        target={Boolean(targetId) && targetId === record.id}
-                        onPlay={handleWallClick}
-                      />
-                    );
-                  })}
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </section>
           </div>
         )}
 
         <p className="sr-only" aria-live="polite">{liveMessage}</p>
       </div>
-
-      {holoOpen && playingRecord && (
-        <Hologram
-          key={playingRecord.id}
-          record={playingRecord}
-          number={getRecordNumberLabel(playingRecord)}
-          total={records.length}
-          accent={getAccent(playingRecord)}
-          onClose={closeHologram}
-          returnFocusRef={stationButtonRef}
-        />
-      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
-// Pixel-flight transition for the Projects wall:
-// the clicked wall record (art + nameplate) is rasterised into pixels, the pixels
-// drift off the wall, stream into the turntable and reassemble into a vinyl disc
-// on the platter. The turntable art is faded in by the caller at `onAssemble`.
+// Pixel-flight transitions move a record from its wall slot to the platter and
+// return the spinning disc to that slot when a different project is selected.
+
+import { drawRecordDoodle, RECORD_GROOVE_RADII } from './recordDoodles.js';
 
 const PAPER = '#f3eddf';
 const INK = '#15161a';
@@ -25,6 +25,30 @@ const smooth = (t) => {
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
 
 const rgb = (color) => `rgb(${Math.round(color[0])},${Math.round(color[1])},${Math.round(color[2])})`;
+
+function createOverlayCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'pixel-flight-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(viewportWidth * dpr);
+  canvas.height = Math.round(viewportHeight * dpr);
+  canvas.style.width = `${viewportWidth}px`;
+  canvas.style.height = `${viewportHeight}px`;
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return null;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  return { canvas, ctx, viewportWidth, viewportHeight };
+}
 
 function roundedRect(ctx, x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -141,7 +165,15 @@ function drawPlate(ctx, x, y, w, h, title) {
   });
 }
 
-function buildSnapshot(sourceEl, title) {
+function drawWallDoodle(ctx, x, y, w, h, doodleIndex) {
+  ctx.save();
+  ctx.translate(x + w * 0.68, y + h * 0.5);
+  ctx.scale(w / 100, h / 70);
+  drawRecordDoodle(ctx, doodleIndex);
+  ctx.restore();
+}
+
+function buildSnapshot(sourceEl, title, doodleIndex) {
   const img = sourceEl.querySelector('.wall-art');
   const plate = sourceEl.querySelector('.wall-plate');
   if (!img || !plate || !img.complete || !img.naturalWidth) return null;
@@ -150,10 +182,12 @@ function buildSnapshot(sourceEl, title) {
   const plateRect = plate.getBoundingClientRect();
   if (imgRect.width < 8 || plateRect.width < 8) return null;
 
-  const left = Math.floor(Math.min(imgRect.left, plateRect.left));
-  const top = Math.floor(Math.min(imgRect.top, plateRect.top));
-  const right = Math.ceil(Math.max(imgRect.right, plateRect.right));
-  const bottom = Math.ceil(Math.max(imgRect.bottom, plateRect.bottom));
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  const left = Math.floor(Math.min(imgRect.left, plateRect.left)) + scrollX;
+  const top = Math.floor(Math.min(imgRect.top, plateRect.top)) + scrollY;
+  const right = Math.ceil(Math.max(imgRect.right, plateRect.right)) + scrollX;
+  const bottom = Math.ceil(Math.max(imgRect.bottom, plateRect.bottom)) + scrollY;
   const width = right - left;
   const height = bottom - top;
 
@@ -163,8 +197,29 @@ function buildSnapshot(sourceEl, title) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
 
-  ctx.drawImage(img, imgRect.left - left, imgRect.top - top, imgRect.width, imgRect.height);
-  drawPlate(ctx, plateRect.left - left, plateRect.top - top, plateRect.width, plateRect.height, title);
+  ctx.drawImage(
+    img,
+    imgRect.left + scrollX - left,
+    imgRect.top + scrollY - top,
+    imgRect.width,
+    imgRect.height,
+  );
+  drawWallDoodle(
+    ctx,
+    imgRect.left + scrollX - left,
+    imgRect.top + scrollY - top,
+    imgRect.width,
+    imgRect.height,
+    doodleIndex,
+  );
+  drawPlate(
+    ctx,
+    plateRect.left + scrollX - left,
+    plateRect.top + scrollY - top,
+    plateRect.width,
+    plateRect.height,
+    title,
+  );
   return { canvas, left, top, width, height };
 }
 
@@ -219,9 +274,8 @@ function sampleParticles(snapshot) {
 
 const targetCache = new Map();
 
-function getTargetSlots(accent) {
-  const key = accent || PAPER;
-  if (targetCache.has(key)) return targetCache.get(key);
+function getTargetSlots(doodleIndex) {
+  if (targetCache.has(doodleIndex)) return targetCache.get(doodleIndex);
 
   const canvas = document.createElement('canvas');
   canvas.width = TARGET_S;
@@ -233,7 +287,7 @@ function getTargetSlots(accent) {
   const r = TARGET_R;
 
   // record body
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.arc(c, c, r, 0, TAU);
   ctx.fill();
@@ -243,36 +297,34 @@ function getTargetSlots(accent) {
 
   // grooves
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(21, 22, 26, .52)';
-  for (let radius = 51; radius >= 24; radius -= 4.3) {
-    ctx.beginPath();
-    ctx.arc(c, c, radius, 0, TAU);
-    ctx.stroke();
-  }
-  // sheen highlights break the grooves
   ctx.strokeStyle = PAPER;
-  ctx.lineWidth = 2.8;
-  for (const [radius, from, to] of [[47.5, -2.55, -1.85], [38.5, -2.35, -1.6], [47.5, 0.5, 1.05]]) {
+  for (const radius of RECORD_GROOVE_RADII) {
     ctx.beginPath();
-    ctx.arc(c, c, radius, from, to);
+    ctx.arc(c, c, (radius * r) / 27.5, 0, TAU);
     ctx.stroke();
   }
 
+  ctx.save();
+  ctx.translate(c, c);
+  ctx.scale(r / 27.5, r / 27.5);
+  drawRecordDoodle(ctx, doodleIndex, PAPER);
+  ctx.restore();
+
   // centre label
-  ctx.fillStyle = key;
+  ctx.fillStyle = PAPER;
   ctx.beginPath();
-  ctx.arc(c, c, 21, 0, TAU);
+  ctx.arc(c, c, 15, 0, TAU);
   ctx.fill();
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.strokeStyle = INK;
   ctx.stroke();
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.arc(c, c, 12, 0, TAU);
+  ctx.arc(c, c, 8.5, 0, TAU);
   ctx.stroke();
   ctx.fillStyle = INK;
   ctx.beginPath();
-  ctx.arc(c, c, 3.1, 0, TAU);
+  ctx.arc(c, c, 2.3, 0, TAU);
   ctx.fill();
 
   const data = ctx.getImageData(0, 0, TARGET_S, TARGET_S).data;
@@ -292,7 +344,7 @@ function getTargetSlots(accent) {
     }
   }
 
-  targetCache.set(key, slots);
+  targetCache.set(doodleIndex, slots);
   return slots;
 }
 
@@ -303,7 +355,7 @@ function getTargetSlots(accent) {
  * @param {object} options
  * @param {HTMLElement} options.sourceEl  wall record button that was pressed
  * @param {string} options.title          project title (drawn on the plate snapshot)
- * @param {string} options.accent         accent colour for the assembled record label
+ * @param {number} options.doodleIndex    record's monochrome vinyl doodle
  * @param {AbortSignal} [options.signal]
  * @param {() => (void | Promise<void>)} [options.ensureVisible] scroll the platter into view
  * @param {() => ({cx:number, cy:number, rx:number, ry:number})} options.getTarget
@@ -312,7 +364,7 @@ function getTargetSlots(accent) {
 export function runPixelFlight({
   sourceEl,
   title,
-  accent,
+  doodleIndex = 0,
   signal,
   ensureVisible,
   getTarget,
@@ -325,7 +377,6 @@ export function runPixelFlight({
     let fadeStart = null;
     let flyStart = null;
     let arriveMax = 0;
-    let targetInfo = null;
     let canvas = null;
     const handleAbort = () => finish(false);
     const finish = (result) => {
@@ -337,12 +388,12 @@ export function runPixelFlight({
       resolve(result);
     };
 
-    const snapshot = buildSnapshot(sourceEl, title);
+    const snapshot = buildSnapshot(sourceEl, title, doodleIndex);
     if (!snapshot) {
       resolve(false);
       return;
     }
-    const slots = getTargetSlots(accent);
+    const slots = getTargetSlots(doodleIndex);
     if (!slots.length) {
       resolve(false);
       return;
@@ -387,25 +438,13 @@ export function runPixelFlight({
       };
     });
 
-    canvas = document.createElement('canvas');
-    canvas.className = 'pixel-flight-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(viewportWidth * dpr);
-    canvas.height = Math.round(viewportHeight * dpr);
-    canvas.style.width = `${viewportWidth}px`;
-    canvas.style.height = `${viewportHeight}px`;
-    document.body.appendChild(canvas);
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      canvas.remove();
+    const overlay = createOverlayCanvas();
+    if (!overlay) {
       resolve(false);
       return;
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ({ canvas } = overlay);
+    const { ctx, viewportWidth, viewportHeight } = overlay;
 
     if (signal?.aborted) {
       canvas.remove();
@@ -415,13 +454,14 @@ export function runPixelFlight({
     signal?.addEventListener('abort', handleAbort, { once: true });
 
     const setupTarget = (target) => {
-      targetInfo = target;
+      const targetX = target.cx + window.scrollX;
+      const targetY = target.cy + window.scrollY;
       const targetSize = (TARGET_SAMPLE / TARGET_R) * target.rx * 0.98;
       arriveMax = 0;
       for (const particle of particles) {
         const slot = slots[particle.slotIndex];
-        particle.tx = target.cx + slot.nx * target.rx;
-        particle.ty = target.cy + slot.ny * target.ry;
+        particle.tx = targetX + slot.nx * target.rx;
+        particle.ty = targetY + slot.ny * target.ry;
         particle.tSize = targetSize;
 
         const dx = particle.tx - particle.dx;
@@ -460,6 +500,8 @@ export function runPixelFlight({
     const frame = (now) => {
       if (finished) return;
       const elapsed = now - start;
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
       const disProgress = clamp(elapsed / DISINTEGRATE_MS, 0, 1);
       const hovering = disProgress >= 1;
       const hoverTime = (elapsed - DISINTEGRATE_MS) / 1000;
@@ -519,8 +561,8 @@ export function runPixelFlight({
 
         if (alpha <= 0.01) continue;
         const pxSize = Math.max(1, Math.round(size));
-        const px = Math.round(x - pxSize / 2);
-        const py = Math.round(y - pxSize / 2);
+        const px = Math.round(x - scrollX - pxSize / 2);
+        const py = Math.round(y - scrollY - pxSize / 2);
         // during the final fade, draw with globalAlpha without touching per-particle alpha
         ctx.globalAlpha = alpha * globalAlpha;
         ctx.fillStyle = rgb(color);
@@ -529,6 +571,133 @@ export function runPixelFlight({
       ctx.globalAlpha = 1;
 
       if (fadeStart !== null && now >= fadeStart + FADE_MS) {
+        finish(true);
+        return;
+      }
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+  });
+}
+
+export function runPixelReturn({ doodleIndex = 0, signal, getSource, getTarget }) {
+  return new Promise((resolve) => {
+    let finished = false;
+    let rafId = 0;
+    let canvas = null;
+    const finish = (result) => {
+      if (finished) return;
+      finished = true;
+      window.cancelAnimationFrame(rafId);
+      signal?.removeEventListener('abort', handleAbort);
+      canvas?.remove();
+      resolve(result);
+    };
+    const handleAbort = () => finish(false);
+
+    const sourceRect = getSource();
+    const targetRect = getTarget();
+    const slots = getTargetSlots(doodleIndex);
+    if (!sourceRect || !targetRect || !slots.length || signal?.aborted) {
+      resolve(false);
+      return;
+    }
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const source = {
+      ...sourceRect,
+      cx: sourceRect.cx + scrollX,
+      cy: sourceRect.cy + scrollY,
+    };
+    const target = {
+      ...targetRect,
+      cx: targetRect.cx + scrollX,
+      cy: targetRect.cy + scrollY,
+    };
+
+    const particles = slots.map((slot, index) => {
+      const px = source.cx + slot.nx * source.rx;
+      const py = source.cy + slot.ny * source.ry;
+      const spread = 5 + Math.random() * 10;
+      const angle = Math.atan2(slot.ny, slot.nx) + (Math.random() - 0.5) * 0.8;
+      const dx = px + Math.cos(angle) * spread;
+      const dy = py + Math.sin(angle) * spread;
+      const tx = target.cx + slot.nx * target.rx;
+      const ty = target.cy + slot.ny * target.ry;
+      const bend = (Math.random() - 0.5) * 24;
+      return {
+        px,
+        py,
+        dx,
+        dy,
+        tx,
+        ty,
+        cx: (dx + tx) / 2 + bend,
+        cy: (dy + ty) / 2 - Math.abs(bend),
+        color: slot.color,
+        delay: (index / slots.length) * 60,
+        duration: 480 + Math.random() * 160,
+        size: (TARGET_SAMPLE / TARGET_R) * Math.min(source.rx, target.rx) * 0.98,
+      };
+    });
+
+    const overlay = createOverlayCanvas();
+    if (!overlay) {
+      resolve(false);
+      return;
+    }
+    ({ canvas } = overlay);
+    const { ctx, viewportWidth, viewportHeight } = overlay;
+    signal?.addEventListener('abort', handleAbort, { once: true });
+
+    const start = performance.now();
+    const disintegrateEnd = start + 140;
+    const flightStart = disintegrateEnd + 60;
+    const arrivalEnd = flightStart + Math.max(...particles.map((particle) => (
+      particle.delay + particle.duration
+    )));
+
+    const frame = (now) => {
+      if (finished) return;
+      const currentScrollX = window.scrollX;
+      const currentScrollY = window.scrollY;
+      ctx.clearRect(0, 0, viewportWidth, viewportHeight);
+
+      for (const particle of particles) {
+        let x;
+        let y;
+        let progress;
+        if (now < disintegrateEnd) {
+          progress = smooth((now - start) / (disintegrateEnd - start));
+          x = lerp(particle.px, particle.dx, progress);
+          y = lerp(particle.py, particle.dy, progress);
+        } else if (now < flightStart + particle.delay) {
+          progress = 0;
+          x = particle.dx;
+          y = particle.dy;
+        } else {
+          progress = smooth((now - flightStart - particle.delay) / particle.duration);
+          const inverse = 1 - progress;
+          x = inverse * inverse * particle.dx
+            + 2 * inverse * progress * particle.cx
+            + progress * progress * particle.tx;
+          y = inverse * inverse * particle.dy
+            + 2 * inverse * progress * particle.cy
+            + progress * progress * particle.ty;
+        }
+
+        const size = Math.max(1, Math.round(particle.size * (1 - 0.18 * progress)));
+        ctx.fillStyle = rgb(particle.color);
+        ctx.fillRect(
+          Math.round(x - currentScrollX - size / 2),
+          Math.round(y - currentScrollY - size / 2),
+          size,
+          size,
+        );
+      }
+
+      if (now >= arrivalEnd) {
         finish(true);
         return;
       }
