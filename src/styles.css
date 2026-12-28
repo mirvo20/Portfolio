@@ -20,6 +20,476 @@ body{
   padding: clamp(94px, 11vh, 124px) clamp(16px, 4vw, 40px) 32px;
 }
 
+/* contact letter */
+.contact-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.contact-page h1 {
+  margin: 0 0 clamp(22px, 4vh, 38px);
+}
+
+.letter-wrap {
+  position: relative;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  perspective: 1200px;
+}
+
+.letter-sun {
+  position: absolute;
+  z-index: 0;
+  right: -70px;
+  top: -48px;
+  width: 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 237, 174, .22) 0 13%, transparent 14%),
+    repeating-conic-gradient(from 0deg, rgba(255, 224, 146, .14) 0 4deg, transparent 4deg 12deg);
+  opacity: .65;
+  pointer-events: none;
+}
+
+.letter {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  min-height: 520px;
+  padding: clamp(42px, 6vw, 64px) clamp(34px, 7vw, 72px) clamp(34px, 5vw, 52px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #28261f;
+  transform: rotate(-.35deg);
+  transform-origin: 50% 100%;
+}
+
+.letter-paper {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .3));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.letter-content {
+  position: relative;
+  z-index: 2;
+}
+
+.folding-animation {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.truck-animation {
+  position: absolute;
+  z-index: 4;
+  top: 66%;
+  left: 50%;
+  width: min(100%, 380px);
+  height: auto;
+  aspect-ratio: 240 / 110;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.letter-envelope {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: min(47%, 180px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.8);
+}
+
+.letter-envelope img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.letter-stamp {
+  z-index: 2;
+}
+
+.letter-stamp {
+  position: absolute;
+  right: clamp(28px, 6vw, 58px);
+  top: clamp(28px, 5vw, 48px);
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 10vw, 96px);
+  height: auto;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  transform: rotate(4deg);
+  box-shadow: 0 3px 8px rgba(61, 52, 34, .18);
+}
+
+.letter-stamp img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px dotted #7d9a79;
+  box-sizing: border-box;
+  background: #d4d6bf;
+  object-fit: cover;
+}
+
+.letter-greeting {
+  margin: 0 0 27px;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Courier New', cursive;
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.2;
+  color: #302e27;
+}
+
+.letter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 4vw, 38px);
+  margin-bottom: 28px;
+}
+
+.letter-field {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  color: #4b493f;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.letter-field span {
+  flex: 0 0 auto;
+}
+
+.letter-field input,
+.letter-field textarea {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(70, 62, 47, .48);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #28261f;
+  caret-color: #7a3d31;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Courier New', cursive;
+  font-size: clamp(15px, 1.8vw, 18px);
+  line-height: 1.5;
+}
+
+.letter-field input:disabled,
+.letter-field textarea:disabled {
+  opacity: .72;
+}
+
+.letter-field input {
+  height: 30px;
+  padding: 2px 4px 4px;
+}
+
+.letter-field textarea {
+  resize: vertical;
+  min-height: 210px;
+  padding: 6px 8px;
+  line-height: 32px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.letter-field input:focus,
+.letter-field textarea:focus {
+  border-bottom-color: #7a3d31;
+  box-shadow: 0 1px 0 rgba(122, 61, 49, .16);
+}
+
+.letter-message {
+  display: block;
+}
+
+.letter-message span {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.letter-signoff {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 18px;
+  color: #4b493f;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Courier New', cursive;
+  font-size: 16px;
+}
+
+.letter-send {
+  position: relative;
+  min-height: 42px;
+  padding: 9px 20px;
+  border: 1px solid #7c3529;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.12), transparent),
+    #9d4c3d;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 236, 204, .16),
+    0 5px 12px rgba(72, 36, 28, .22);
+  color: #fff8e8;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.letter-send:hover {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16), transparent),
+    #b25745;
+  transform: translateY(-2px);
+}
+
+.letter-send:active {
+  transform: translateY(0);
+}
+
+.letter-send:disabled {
+  cursor: wait;
+  opacity: .8;
+}
+
+.letter-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.letter-wrap.is-folding .letter-paper {
+  animation: paper-layer-fold-away 2400ms ease-in forwards;
+}
+
+.letter-wrap.is-folding .letter-content {
+  animation: letter-contents-fold 1450ms cubic-bezier(.45, 0, .55, 1) forwards;
+  transform-origin: 50% 54%;
+}
+
+.letter-wrap.is-folding .letter-stamp {
+  z-index: 4;
+  animation: stamp-fold 1550ms cubic-bezier(.45, 0, .55, 1) forwards;
+  transform-origin: center;
+}
+
+.letter-wrap.is-folding .folding-animation {
+  visibility: visible;
+  opacity: 1;
+}
+
+.letter-wrap.is-truck-arriving .letter-content,
+.letter-wrap.is-loading .letter-content,
+.letter-wrap.is-closing .letter-content,
+.letter-wrap.is-departing .letter-content,
+.letter-wrap.is-truck-arriving .letter-stamp,
+.letter-wrap.is-loading .letter-stamp,
+.letter-wrap.is-closing .letter-stamp,
+.letter-wrap.is-departing .letter-stamp {
+  opacity: 0;
+}
+
+.letter-wrap.is-truck-arriving .letter-paper,
+.letter-wrap.is-loading .letter-paper,
+.letter-wrap.is-closing .letter-paper,
+.letter-wrap.is-departing .letter-paper {
+  opacity: 0;
+}
+
+.letter-wrap.is-truck-arriving .truck-animation {
+  visibility: visible;
+  animation: truck-scene-arrive 650ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.letter-wrap.is-loading .truck-animation,
+.letter-wrap.is-closing .truck-animation,
+.letter-wrap.is-departing .truck-animation {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.letter-wrap.is-loading .letter-envelope {
+  animation: letter-envelope-into-cargo 500ms cubic-bezier(.25, .75, .25, 1) both;
+}
+
+.letter-wrap.is-closing .letter-envelope,
+.letter-wrap.is-departing .letter-envelope {
+  left: var(--cargo-left);
+  top: var(--cargo-top);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.28);
+  transition: opacity 320ms ease-out;
+}
+
+.letter-wrap.is-resetting .letter-paper {
+  animation: fresh-paper-rise 850ms cubic-bezier(.2, .75, .25, 1) both;
+  transform-origin: 50% 54%;
+}
+
+.letter-wrap.is-resetting .letter-content {
+  animation: fresh-contents-rise 700ms ease-out both;
+}
+
+.letter-wrap.is-resetting .letter-stamp {
+  animation: fresh-stamp-rise 700ms ease-out both;
+}
+
+@keyframes paper-layer-fold-away {
+  to { opacity: 0; }
+}
+
+@keyframes letter-contents-fold {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: rotateX(0) scale(1);
+    opacity: 1;
+  }
+  22% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: perspective(900px) rotateX(12deg) scaleY(.82);
+    opacity: 1;
+  }
+  44% {
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+    transform: perspective(900px) rotateX(-24deg) scale(.92, .56);
+    opacity: 1;
+  }
+  68% {
+    clip-path: polygon(25% 0, 75% 0, 75% 100%, 25% 100%);
+    transform: perspective(900px) rotateY(28deg) scale(.62, .48);
+    opacity: .85;
+  }
+  100% {
+    clip-path: polygon(50% 53%, 51% 54%, 50% 55%, 49% 54%);
+    transform: rotate(32deg) scale(.14);
+    opacity: 0;
+  }
+}
+
+@keyframes stamp-fold {
+  0% {
+    transform: rotate(4deg) scale(1);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(-90%, 120%) rotate(-6deg) scale(.82);
+    opacity: .9;
+  }
+  100% {
+    transform: translate(-190%, 240%) rotate(-12deg) scale(.55);
+    opacity: 0;
+  }
+}
+
+@keyframes truck-scene-arrive {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% - 48vw), calc(-50% + 14px));
+  }
+  78% {
+    opacity: 1;
+    transform: translate(calc(-50% + 5px), calc(-50% - 2px));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes letter-envelope-into-cargo {
+  0% {
+    left: 50%;
+    top: 50%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-8deg);
+  }
+  55% {
+    left: 55%;
+    top: 42%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.72) rotate(5deg);
+  }
+  100% {
+    left: var(--cargo-left);
+    top: var(--cargo-top);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.28) rotate(0);
+  }
+}
+
+@keyframes fresh-paper-rise {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-28deg) translateY(20px) scaleY(.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-.35deg) scale(1);
+  }
+}
+
+@keyframes fresh-contents-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fresh-stamp-rise {
+  from { opacity: 0; transform: translateY(-10px) rotate(12deg) scale(.85); }
+  to { opacity: 1; transform: rotate(4deg) scale(1); }
+}
+
+.letter-send:focus-visible,
+.letter-field input:focus-visible,
+.letter-field textarea:focus-visible {
+  outline: 2px solid #7a3d31;
+  outline-offset: 3px;
+}
+
 .page-head h1 {
   margin-bottom: 12px;
 }
@@ -582,6 +1052,50 @@ body{
     padding: 78px 16px 24px;
   }
 
+  .contact-page h1 {
+    margin-bottom: 18px;
+  }
+
+  .letter-sun {
+    right: -28px;
+    top: -32px;
+    width: 120px;
+  }
+
+  .letter {
+    min-height: 470px;
+    padding: 38px 24px 30px 38px;
+  }
+
+  .letter-stamp {
+    right: 24px;
+    top: 24px;
+    width: 68px;
+    height: auto;
+  }
+
+  .letter-greeting {
+    margin-bottom: 22px;
+  }
+
+  .letter-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .letter-field {
+    gap: 8px;
+  }
+
+  .letter-field textarea {
+    min-height: 180px;
+  }
+
+  .letter-signoff {
+    align-items: flex-end;
+  }
+
   .home-container {
     justify-content: flex-start;
     gap: 16px;
@@ -636,5 +1150,22 @@ body{
 
   .line-1.is-visible {
     animation: none;
+  }
+
+  .letter-wrap.is-folding .letter-paper,
+  .letter-wrap.is-folding .letter-content,
+  .letter-wrap.is-folding .letter-stamp,
+  .letter-wrap.is-truck-arriving .truck-animation,
+  .letter-wrap.is-loading .letter-envelope,
+  .letter-wrap.is-resetting .letter-paper,
+  .letter-wrap.is-resetting .letter-content,
+  .letter-wrap.is-resetting .letter-stamp {
+    animation-duration: .01ms;
+    animation-delay: 0ms;
+  }
+
+  .letter-wrap.is-closing .letter-envelope,
+  .letter-wrap.is-departing .letter-envelope {
+    transition: none;
   }
 }
